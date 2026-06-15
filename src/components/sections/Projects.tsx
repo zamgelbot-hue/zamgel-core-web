@@ -55,6 +55,15 @@ const txsHighlights = [
   "Base preparada para TXS Social y módulos futuros",
 ];
 
+const snackRobotsHighlights = [
+  "Sistema POS para vender snacks de forma rápida",
+  "Inventario con stock, costos, precios y ganancias",
+  "Control de compras, caja, reportes y metas",
+  "Roles y permisos para administrar usuarios",
+  "Diseño PWA responsive para usar en tablet o celular",
+  "Base preparada para multi-vendedor y crecimiento",
+];
+
 const capabilities = [
   {
     icon: Globe,
@@ -288,7 +297,7 @@ function DesktopShowcase({
   secondaryAlt: string;
   mobileSrc: string;
   mobileAlt: string;
-  accent?: "orange" | "cyan" | "yellow";
+  accent?: "orange" | "cyan" | "yellow" | "blue";
 }) {
   const accentClasses = {
     orange: {
@@ -311,6 +320,13 @@ function DesktopShowcase({
       text: "text-yellow-400",
       badge: "bg-yellow-400 text-black",
       phoneShadow: "shadow-[0_0_60px_rgba(250,204,21,0.18)]",
+    },
+    blue: {
+      border: "md:border-blue-400/20",
+      shadow: "md:shadow-[0_0_45px_rgba(59,130,246,0.14)]",
+      text: "text-blue-300",
+      badge: "bg-blue-300 text-black",
+      phoneShadow: "shadow-[0_0_60px_rgba(59,130,246,0.18)]",
     },
   }[accent];
 
@@ -571,6 +587,91 @@ export function Projects() {
                 mobileAlt="La Mesa Familiar Lotería móvil"
               />
             </div>
+          </div>
+        </motion.article>
+
+        {/* SNACK ROBOTS */}
+        <motion.article
+          initial={{ opacity: 0, y: 34 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65 }}
+          viewport={{ once: true }}
+          className="group relative mb-7 overflow-hidden rounded-[1.7rem] border border-blue-400/20 bg-black/55 p-5 shadow-[0_0_70px_rgba(59,130,246,0.10)] backdrop-blur-xl md:p-8 lg:mb-8 lg:rounded-[2.2rem] lg:p-10"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(59,130,246,0.22),transparent_34%),radial-gradient(circle_at_82%_36%,rgba(168,85,247,0.18),transparent_30%),radial-gradient(circle_at_58%_84%,rgba(255,122,0,0.10),transparent_34%)]" />
+          <div className="absolute -right-28 top-16 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl transition duration-700 group-hover:bg-blue-400/20" />
+          <div className="absolute -bottom-28 left-10 h-72 w-72 rounded-full bg-purple-600/15 blur-3xl" />
+
+          <div className="relative grid gap-8 lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:gap-10">
+            <div>
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-400/10 px-4 py-2 text-[10px] font-black uppercase tracking-[0.22em] text-blue-300 sm:text-xs">
+                <ShoppingCart className="h-4 w-4" />
+                POS + Inventario
+              </div>
+
+              <h3 className="font-heading text-3xl leading-tight text-white sm:text-4xl md:text-5xl">
+                Snack Robots
+              </h3>
+
+              <p className="mt-5 text-sm leading-7 text-zinc-300 sm:text-lg sm:leading-8">
+                Sistema POS desarrollado para un negocio de snacks con control
+                de inventario, compras, caja, reportes y ventas en tiempo real.
+                Diseñado con una interfaz moderna, rápida y optimizada para
+                operación diaria.
+              </p>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-3 lg:mt-7">
+                <StatPill label="Objetivo" value="Punto de venta" />
+                <StatPill label="Plataforma" value="PWA" />
+                <StatPill label="Sistema" value="POS + Inventario" />
+              </div>
+
+              <HighlightsList items={snackRobotsHighlights} />
+
+              <div className="mt-7 flex flex-wrap gap-2 lg:mt-8">
+                {[
+                  "React",
+                  "Supabase",
+                  "POS",
+                  "Inventario",
+                  "PWA",
+                  "Dashboard",
+                ].map((tag) => (
+                  <Tag key={tag}>{tag}</Tag>
+                ))}
+              </div>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:mt-9">
+                <PrimaryProjectButton href="https://snack-robots.vercel.app/" />
+                <PlansButton />
+              </div>
+
+              <MobileStackShowcase
+                domain="Snack Robots"
+                primarySrc="/showcase/snackrobots/sr_home.png"
+                primaryAlt="Snack Robots landing page"
+                secondaryLabel="Inventario"
+                secondarySrc="/showcase/snackrobots/sr_admin.png"
+                secondaryAlt="Snack Robots inventario administrativo"
+                mobileLabel="POS móvil"
+                mobileSrc="/showcase/snackrobots/sr_mobile.png"
+                mobileAlt="Snack Robots POS móvil"
+              />
+            </div>
+
+            <DesktopShowcase
+              domain="Snack Robots"
+              primarySrc="/showcase/snackrobots/sr_home.png"
+              primaryAlt="Snack Robots landing page"
+              secondaryLabel="Inventario"
+              secondaryBadge="Admin"
+              secondaryIcon={<BarChart3 className="h-4 w-4" />}
+              secondarySrc="/showcase/snackrobots/sr_admin.png"
+              secondaryAlt="Snack Robots inventario administrativo"
+              mobileSrc="/showcase/snackrobots/sr_mobile.png"
+              mobileAlt="Snack Robots POS móvil"
+              accent="blue"
+            />
           </div>
         </motion.article>
 
