@@ -71,14 +71,21 @@ const starterPlans = [
     tag: "Personalizada",
     icon: Sparkles,
     description:
-      "Para marcas que quieren una experiencia más visual, interactiva y personalizada para destacar mejor.",
+      "Ideal para negocios que buscan una presencia digital moderna, con animaciones, efectos visuales y una experiencia premium que genere mayor impacto y confianza.",
     includes: [
-      "Diseño personalizado",
-      "Secciones interactivas",
-      "Galerías premium",
-      "Perfiles o tarjetas dinámicas",
+      "Todo lo de Web Profesional",
+      "Diseño totalmente personalizado",
+      "Secciones interactivas premium",
       "Animaciones avanzadas",
-      "Experiencia visual más premium",
+      "Microinteracciones en botones y tarjetas",
+      "Scroll animations",
+      "Galerías premium dinámicas",
+      "Carruseles o sliders personalizados",
+      "Tarjetas dinámicas",
+      "Estadísticas animadas",
+      "Integración de video embebido",
+      "Experiencia tipo aplicación",
+      "Optimización visual premium",
     ],
   },
 ];
@@ -424,7 +431,7 @@ export function Planes() {
 
                         <p className="mt-1 text-4xl font-black text-white">
                           {plan.price}{" "}
-                          <span className="text-base text-zam-silver/60">
+                          <span className="ml-2 align-middle text-lg font-semibold text-zam-silver/60">
                             USD
                           </span>
                         </p>
