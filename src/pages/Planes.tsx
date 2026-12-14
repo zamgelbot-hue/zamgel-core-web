@@ -29,6 +29,7 @@ import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { ParticleBackground } from "../components/visual/ParticleBackground";
 import { ContactModal } from "../components/ui/ContactModal";
+import { PlanGuide, PortfolioCatalog } from "../components/sections/CommercialCatalog";
 
 const starterPlans = [
   {
@@ -141,7 +142,7 @@ const plans = [
     name: "Negocio Core",
     before: "$2500",
     offer: "$1299",
-    tag: "Más vendido",
+    tag: "Operación comercial",
     icon: LayoutDashboard,
     featured: true,
     glow: "from-zam-orange/30 via-zam-orange/10 to-transparent",
@@ -200,7 +201,7 @@ const plans = [
       "Todo lo de Negocio Core",
       "Sistema totalmente personalizado",
       "Loyalty / recompensas",
-      "Kaizen AI / chatbot IA",
+      "IA / chatbot: sujeto a alcance y viabilidad",
       "Automatizaciones",
       "Multiusuarios",
       "Roles/admins",
@@ -245,37 +246,6 @@ const advantages = [
   "Actualizaciones",
   "Optimización móvil",
   "Experiencia moderna para clientes",
-];
-
-const realProjects = [
-  {
-    title: "Velázquez Food Truck",
-    url: "https://velasquezfoodtruck.com",
-    label: "Food truck / sistema comercial",
-    description:
-      "Proyecto enfocado en modernizar la operación de un food truck real. Se trabajó una presencia web profesional, menú digital, QR, diseño responsive, integración con redes, panel administrativo, productos, POS y una base lista para seguir creciendo con inventario, lealtad y automatizaciones.",
-  },
-  {
-    title: "La Mesa Familiar",
-    url: "https://lamesafamiliar.net",
-    label: "Plataforma web multijugador",
-    description:
-      "Plataforma de juegos de mesa digitales con salas online, perfiles, cuentas, rankings, recompensas, personalización, juegos en tiempo real y experiencia familiar desde celular o computadora.",
-  },
-  {
-    title: "Santiel TV",
-    url: "https://santieltv.com",
-    label: "Landing page / sistema de clientes",
-    description:
-      "Página tipo landing page para publicitar un negocio de streaming digital, con diseño premium, enfoque comercial, soporte, planes, compatibilidad, sistema de clientes y base administrativa.",
-  },
-  {
-    title: "TXS Hub",
-    url: "https://txshub.com",
-    label: "Academia / ERP operativo",
-    description:
-      "Plataforma integral para academia de baile y eventos con portal público, panel administrativo, control de alumnos, pagos, membresías, vencimientos, asistencia, reportes y una base preparada para seguir creciendo con módulos sociales y operativos.",
-  },
 ];
 
 const businessExamples = [
@@ -373,6 +343,7 @@ export function Planes() {
           </div>
         </section>
 
+        <section className="px-6 py-12"><PlanGuide /></section>
         <section id="planes" className="px-6 py-24">
           <div className="mx-auto max-w-7xl">
             <div className="mb-14 text-center">
@@ -727,38 +698,7 @@ export function Planes() {
               </p>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-3">
-              {realProjects.map((project) => (
-                <div
-                  key={project.title}
-                  className="group rounded-[2rem] border border-white/10 bg-zam-surface/40 p-7 transition hover:border-zam-orange/40 hover:shadow-[0_0_35px_rgba(255,122,0,0.16)]"
-                >
-                  <ShieldCheck className="mb-7 h-8 w-8 text-zam-orange" />
-
-                  <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-zam-orange">
-                    {project.label}
-                  </p>
-
-                  <h3 className="font-heading text-2xl font-black text-white">
-                    {project.title}
-                  </h3>
-
-                  <p className="mt-5 text-sm leading-7 text-zam-silver/70">
-                    {project.description}
-                  </p>
-
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-zam-orange hover:underline"
-                  >
-                    Visitar página
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
-                </div>
-              ))}
-            </div>
+            <PortfolioCatalog />
           </div>
         </section>
 

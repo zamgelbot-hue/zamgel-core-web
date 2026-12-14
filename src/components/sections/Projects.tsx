@@ -1,6 +1,7 @@
 // 📍 Ruta del archivo: src/components/sections/Projects.tsx
 
 import { motion } from "motion/react";
+import { PortfolioCatalog } from "./CommercialCatalog";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -40,10 +41,7 @@ const lmfHighlights = [
 const santielHighlights = [
   "Landing premium enfocada en conversión",
   "Catálogo, planes, compatibilidad y soporte comercial",
-  "Portal de clientes con acceso privado",
-  "Panel super admin para gestionar usuarios",
-  "Sistema de planes, demos, vencimientos y bloqueos",
-  "Base preparada para ecosistema web + apps",
+  "Portal adicional desarrollado, no incluido en la referencia básica",
 ];
 
 const txsHighlights = [
@@ -420,6 +418,9 @@ export function Projects() {
           </p>
         </motion.div>
 
+        <PortfolioCatalog />
+        <details className="rounded-3xl border border-white/10 p-4 sm:p-6">
+          <summary className="mb-6 cursor-pointer font-heading text-xl text-white">Ver estudios de caso anteriores y capturas</summary>
         {/* VELÁZQUEZ FOOD TRUCK */}
         <motion.article
           initial={{ opacity: 0, y: 34 }}
@@ -845,6 +846,7 @@ export function Projects() {
           </div>
         </motion.article>
 
+        </details>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}

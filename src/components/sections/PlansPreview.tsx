@@ -59,7 +59,7 @@ const premiumPlans = [
     price: "$1799 USD",
     before: "$3500 USD",
     description:
-      "Sistema personalizado con loyalty, Kaizen AI, automatizaciones, pagos y escalabilidad.",
+      "Sistema personalizado con módulos e integraciones de acuerdo con el alcance del proyecto.",
     icon: Crown,
   },
 ];
@@ -228,7 +228,7 @@ export function PlansPreview() {
 
                       {plan.featured && (
                         <span className="rounded-full border border-zam-orange/30 bg-zam-orange/10 px-3 py-1 text-xs font-bold text-zam-orange">
-                          Más vendido
+                          Operación comercial
                         </span>
                       )}
                     </div>
