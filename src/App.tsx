@@ -14,6 +14,7 @@ import { About } from "./components/sections/About";
 import { FinalCTA } from "./components/sections/FinalCTA";
 import { Planes } from "./pages/Planes";
 import { EnglishPage } from "./pages/EnglishPage";
+import { QuoteBuilder } from "./components/sections/CommercialTools";
 
 export default function App() {
   const path = window.location.pathname;
@@ -38,6 +39,7 @@ export default function App() {
         <HowWeWork />
         <BusinessTypes />
         <About />
+        <QuoteBuilder />
         <FinalCTA />
       </main>
 

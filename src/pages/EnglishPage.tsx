@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { ArrowUpRight, Globe, ShoppingCart, LayoutDashboard, Boxes, Workflow, Database, Nfc, PenTool, Settings, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Globe, ShoppingCart, LayoutDashboard, Boxes, Workflow, Database, Nfc, PenTool, Settings, Menu, X } from "lucide-react";
 import { KaizenEmblem } from "../components/visual/KaizenEmblem";
 import { PortfolioCatalog, PlanGuide } from "../components/sections/CommercialCatalog";
+import { PackageCompare, QuoteBuilder } from "../components/sections/CommercialTools";
 
 const services = [
   { icon: Globe, title: "Professional websites", text: "Mobile-friendly websites that introduce your business, services and contact options." },
@@ -15,7 +16,6 @@ const services = [
   { icon: Settings, title: "Maintenance & evolution", text: "Updates and support agreed for your platform as it grows." },
 ];
 const links = [["Services","#services"],["Portfolio","#portfolio"],["Packages","#packages"],["About","#about"],["Contact","#contact"]];
-const field = "mt-2 w-full rounded-xl border border-white/15 bg-black/50 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-zam-orange";
 
 export function EnglishPage() {
   const [open, setOpen] = useState(false);
@@ -26,12 +26,6 @@ export function EnglishPage() {
     document.title = "Zamgel Core | Web Development & Business Systems in Houston";
     return () => { document.documentElement.lang = previous; document.title = title; };
   }, []);
-  function quote(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const body = ["Name: "+data.get("name"),"Business: "+data.get("business"),"Contact: "+data.get("contact"),"Service: "+data.get("service"),"Project: "+data.get("details")].join("\n\n");
-    window.location.href = "mailto:contacto@zamgelcore.com?subject="+encodeURIComponent("Zamgel Core project inquiry")+"&body="+encodeURIComponent(body);
-  }
   return <div className="min-h-screen bg-zam-bg text-white selection:bg-zam-orange selection:text-black" lang="en">
     <header className="sticky top-0 z-50 border-b border-white/10 bg-black/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
@@ -57,12 +51,10 @@ export function EnglishPage() {
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{services.map(s=><article key={s.title} className="rounded-3xl border border-white/10 bg-white/[0.025] p-6"><s.icon aria-hidden="true" className="mb-4 h-8 w-8 text-zam-orange"/><h3 className="text-xl font-bold">{s.title}</h3><p className="mt-3 leading-7 text-zinc-300">{s.text}</p></article>)}</div>
       </div></section>
       <section id="portfolio" className="scroll-mt-24 border-y border-white/10 px-6 py-20"><div className="mx-auto max-w-7xl"><h2 className="mb-8 font-heading text-4xl font-bold md:text-5xl">Explore our work</h2><PortfolioCatalog lang="en"/></div></section>
-      <section id="packages" className="scroll-mt-24 px-6 py-20"><PlanGuide lang="en" portfolioHref="/en#portfolio"/></section>
+      <section id="packages" className="scroll-mt-24 px-6 py-20"><PlanGuide lang="en" portfolioHref="/en#portfolio"/><div className="mt-8"><PackageCompare lang="en"/></div></section>
       <section className="border-y border-white/10 px-6 py-20"><div className="mx-auto max-w-7xl"><h2 className="font-heading text-4xl font-bold">Built for different industries</h2><div className="mt-6 flex flex-wrap gap-3">{["Auto shops & tire stores","Construction & installation","Restaurants & food trucks","Retail & local businesses","Salons & barbershops","Academies & courses","Hotels & apartments","Appointment-based businesses"].map(x=><span key={x} className="rounded-xl border border-white/15 px-4 py-3 text-zinc-300">{x}</span>)}</div></div></section>
       <section id="about" className="scroll-mt-24 px-6 py-20"><div className="mx-auto max-w-7xl"><h2 className="font-heading text-4xl font-bold">We build technology we use ourselves.</h2><p className="mt-5 max-w-3xl text-lg leading-8 text-zinc-300">Zamgel Core is a technology development studio based in Houston, Texas. Our own Santiel platforms help us apply real experience in digital commerce, order management and connected profiles.</p><div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{["Understand your business","Define the solution","Build and test","Launch and improve"].map((s,i)=><div key={s} className="rounded-2xl border border-white/10 p-5"><p className="text-zam-orange">0{i+1}</p><h3 className="mt-3 font-bold">{s}</h3></div>)}</div></div></section>
-      <section id="contact" className="scroll-mt-24 border-t border-white/10 px-6 py-20"><div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-2"><div><h2 className="font-heading text-4xl font-bold">Tell us about your project.</h2><p className="mt-4 text-zinc-300 leading-7">We will review your goals and scope before preparing a quote. This form opens your email app; it does not submit your information automatically.</p><a href="mailto:contacto@zamgelcore.com" className="mt-5 inline-block break-all text-zam-orange">contacto@zamgelcore.com</a></div>
-      <form onSubmit={quote} className="space-y-4 rounded-3xl border border-white/10 bg-white/[0.025] p-6"><label className="block text-sm">Your name<input className={field} name="name" required maxLength={120}/></label><label className="block text-sm">Business<input className={field} name="business" required maxLength={120}/></label><label className="block text-sm">Email or phone<input className={field} name="contact" required maxLength={160}/></label><label className="block text-sm">Service<select className={field} name="service" required defaultValue=""><option value="" disabled>Select a service</option>{services.map(s=><option key={s.title}>{s.title}</option>)}<option>Other / not sure</option></select></label><label className="block text-sm">Project details<textarea className={field} name="details" rows={4} required maxLength={1200}/></label><button className="flex w-full items-center justify-center gap-2 rounded-xl bg-zam-orange px-5 py-4 font-bold text-black" type="submit">Open email to send inquiry <ArrowUpRight size={18}/></button></form>
-      </div></section>
+      <QuoteBuilder lang="en"/>
     </main>
     <footer className="border-t border-white/10 px-6 py-8 text-sm text-zinc-400"><div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4"><span>ZAMGEL CORE · Houston, Texas</span><a href="/" lang="es" className="text-zam-orange">Español · sitio y términos</a></div></footer>
   </div>;

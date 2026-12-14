@@ -80,7 +80,7 @@ export function Hero() {
 
               <button
                 type="button"
-                onClick={() => setIsContactOpen(true)}
+                onClick={() => { window.location.hash = "cotizar"; }}
                 className="group relative flex min-h-[58px] items-center justify-center gap-3 overflow-hidden rounded-2xl border border-white/12 bg-white/[0.035] px-7 py-4 text-[12px] font-black uppercase tracking-[0.22em] text-zam-silver backdrop-blur-xl transition-all duration-500 hover:-translate-y-0.5 hover:border-zam-orange/45 hover:bg-zam-orange/[0.06] hover:text-white hover:shadow-[0_0_35px_rgba(255,122,0,0.16)]"
               >
                 <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />

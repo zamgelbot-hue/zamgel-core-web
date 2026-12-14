@@ -30,6 +30,7 @@ import { Footer } from "../components/layout/Footer";
 import { ParticleBackground } from "../components/visual/ParticleBackground";
 import { ContactModal } from "../components/ui/ContactModal";
 import { PlanGuide, PortfolioCatalog } from "../components/sections/CommercialCatalog";
+import { PackageCompare } from "../components/sections/CommercialTools";
 
 const starterPlans = [
   {
@@ -343,7 +344,7 @@ export function Planes() {
           </div>
         </section>
 
-        <section className="px-6 py-12"><PlanGuide /></section>
+        <section className="px-6 py-12"><PlanGuide /><div className="mt-8"><PackageCompare /></div></section>
         <section id="planes" className="px-6 py-24">
           <div className="mx-auto max-w-7xl">
             <div className="mb-14 text-center">
