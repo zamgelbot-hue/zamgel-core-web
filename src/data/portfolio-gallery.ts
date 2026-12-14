@@ -3,10 +3,10 @@ export type GalleryImage = { src: string; label: [string,string] };
 export const portfolioGallery: Record<string, GalleryImage[]> = {
   "quintero": [
     {
-      "src": "/showcase/quintero/hero.webp",
+      "src": "/showcase/quintero/services.webp",
       "label": [
-        "Página principal",
-        "Homepage"
+        "Servicios",
+        "Services"
       ]
     },
     {
@@ -14,13 +14,6 @@ export const portfolioGallery: Record<string, GalleryImage[]> = {
       "label": [
         "Galería de proyectos",
         "Project gallery"
-      ]
-    },
-    {
-      "src": "/showcase/quintero/services.webp",
-      "label": [
-        "Servicios",
-        "Services"
       ]
     },
     {
