@@ -692,7 +692,7 @@ export function Projects() {
             <div>
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-yellow-400/25 bg-yellow-400/10 px-4 py-2 text-[10px] font-black uppercase tracking-[0.22em] text-yellow-400 sm:text-xs">
                 <Tv className="h-4 w-4" />
-                Landing + portal
+                Landing comercial · portal adicional
               </div>
 
               <h3 className="font-heading text-3xl leading-tight text-white sm:text-4xl md:text-5xl">
@@ -701,13 +701,13 @@ export function Projects() {
 
               <p className="mt-5 text-sm leading-7 text-zinc-300 sm:text-lg sm:leading-8">
                 Landing page premium para publicitar un negocio de streaming
-                digital, con portal de clientes, panel administrativo y
-                estructura comercial enfocada en conversión.
+                digital, con enfoque comercial. El portal y panel adicional fueron
+                desarrollados, pero no forman parte de la referencia básica.
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-3 lg:mt-7">
                 <StatPill label="Objetivo" value="Conversión" />
-                <StatPill label="Sistema" value="Portal + Admin" />
+                <StatPill label="Sistema" value="Landing" />
                 <StatPill label="Marca" value="Premium" />
               </div>
 

@@ -13,9 +13,12 @@ import { BusinessTypes } from "./components/sections/BusinessTypes";
 import { About } from "./components/sections/About";
 import { FinalCTA } from "./components/sections/FinalCTA";
 import { Planes } from "./pages/Planes";
+import { EnglishPage } from "./pages/EnglishPage";
 
 export default function App() {
   const path = window.location.pathname;
+
+  if (path === "/en" || path === "/en/") return <EnglishPage />;
 
   if (path === "/planes" || path === "/planes/") {
     return <Planes />;

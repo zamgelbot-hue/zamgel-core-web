@@ -60,8 +60,8 @@ export function Navbar() {
             </motion.div>
           </a>
 
-          <div className="hidden lg:flex items-center gap-14">
-            <ul className="flex items-center gap-10">
+          <div className="hidden xl:flex items-center gap-5">
+            <ul className="flex items-center gap-5">
               {navLinks.map((link, i) => {
                 const isActive = activeSection === link.match;
 
@@ -100,6 +100,7 @@ export function Navbar() {
               })}
             </ul>
 
+            <a href="/en" lang="en" aria-label="English version" className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-zam-orange hover:border-zam-orange">EN</a>
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -120,7 +121,9 @@ export function Navbar() {
 
           <button
             type="button"
-            className="lg:hidden text-white"
+            aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={isOpen}
+            className="xl:hidden text-white"
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X className="w-7 h-7" /> : <Menu className="w-7 h-7" />}
@@ -134,9 +137,10 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.25 }}
-              className="lg:hidden border-t border-white/5 bg-black/95 backdrop-blur-2xl"
+              className="xl:hidden border-t border-white/5 bg-black/95 backdrop-blur-2xl"
             >
               <div className="px-6 py-8 flex flex-col gap-6">
+                <a href="/en" lang="en" className="text-sm font-bold text-zam-orange">English (EN)</a>
                 {navLinks.map((link) => (
                   <a
                     key={link.label}
