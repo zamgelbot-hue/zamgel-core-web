@@ -1,0 +1,102 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { LayoutDashboard, Inbox, Users, FileText, FolderKanban, History, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
+
+const url = import.meta.env.VITE_ZC_SUPABASE_URL as string | undefined;
+const key = import.meta.env.VITE_ZC_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+const configured = url === "https://tifjyjbquigksgvlqqak.supabase.co" && !!key?.startsWith("sb_publishable_");
+type Staff = { display_name: string; role: "owner" | "admin" | "staff"; active: boolean };
+type Session = { token: string; expires: number; staff: Staff };
+type Row = { id: string; [key: string]: unknown };
+type Module = "inquiries" | "contacts" | "quotes" | "projects" | "activity";
+const modules = [
+  { id:"inquiries", name:"ZC Inbox", icon:Inbox, columns:["name","business","status","created_at"] },
+  { id:"contacts", name:"ZC CRM", icon:Users, columns:["name","business","stage","created_at"] },
+  { id:"quotes", name:"ZC Quotes", icon:FileText, columns:["title","amount_cents","status","created_at"] },
+  { id:"projects", name:"ZC Projects", icon:FolderKanban, columns:["title","status","target_date","created_at"] },
+  { id:"activity", name:"Actividad", icon:History, columns:["entity","operation","created_at"] },
+] as const;
+const labels: Record<string,string> = {name:"Nombre",business:"Negocio",status:"Estado",stage:"Etapa",created_at:"Registro",title:"Título",amount_cents:"Importe",target_date:"Fecha objetivo",entity:"Módulo",operation:"Acción"};
+const field = "mt-2 w-full rounded-xl border border-white/15 bg-black/50 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-zam-orange";
+const primary = "rounded-xl bg-zam-orange px-5 py-3 font-bold text-black disabled:opacity-50";
+async function request<T>(path:string, token?:string, init:RequestInit={}):Promise<T> {
+  if (!configured) throw new Error("Configuración de Preview no disponible.");
+  const headers = new Headers(init.headers);
+  headers.set("apikey",key!);
+  if(token) headers.set("Authorization","Bearer "+token);
+  if(init.body) headers.set("Content-Type","application/json");
+  const response = await fetch(url+path,{...init,headers,cache:"no-store",credentials:"omit",redirect:"error"});
+  if(!response.ok) throw new Error(response.status===401||response.status===403?"Acceso no autorizado o sesión vencida.":"No se pudo completar la operación ("+response.status+").");
+  if(response.status===204) return undefined as T;
+  return await response.json() as T;
+}
+async function revoke(token:string) {
+  try { await request<void>("/auth/v1/logout?scope=local",token,{method:"POST"}); } catch { /* local session is discarded regardless */ }
+}
+async function login(email:string,password:string):Promise<Session> {
+  const auth=await request<{access_token:string;expires_in:number;user:{id:string}}>("/auth/v1/token?grant_type=password",undefined,{method:"POST",body:JSON.stringify({email,password})});
+  if(!auth.access_token||!auth.user?.id||!Number.isFinite(auth.expires_in)||auth.expires_in<=0) throw new Error("Sesión inválida.");
+  try {
+    const staff=await request<Staff[]>("/rest/v1/zc_staff?select=display_name,role,active&user_id=eq."+encodeURIComponent(auth.user.id),auth.access_token);
+    if(staff.length!==1||!staff[0].active||!["owner","admin","staff"].includes(staff[0].role)) throw new Error("Esta cuenta no tiene acceso al Business Center.");
+    return {token:auth.access_token,expires:Date.now()+Math.min(auth.expires_in,1200)*1000,staff:staff[0]};
+  } catch(e) { await revoke(auth.access_token); throw e; }
+}
+function fmt(value:unknown,column:string) {
+  if(value===null||value===undefined||value==="")return "—";
+  if(column==="amount_cents")return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(value)/100);
+  if(column==="created_at")return new Date(String(value)).toLocaleString("es-US",{timeZone:"America/Chicago"});
+  return String(value);
+}
+export default function BusinessCenter() {
+  const [session,setSession]=useState<Session|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  useEffect(()=>{const previous=document.title;document.title="ZC Business Center | Acceso privado";const meta=document.createElement("meta");meta.name="robots";meta.content="noindex,nofollow";document.head.append(meta);return()=>{document.title=previous;meta.remove();}},[]);
+  useEffect(()=>{if(!session)return;const timeout=window.setTimeout(()=>{setSession(null);setError("Sesión finalizada. Vuelve a iniciar sesión.");void revoke(session.token);},Math.max(0,session.expires-Date.now()));return()=>window.clearTimeout(timeout);},[session]);
+  async function signIn(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault();const form=e.currentTarget;const data=new FormData(form);setBusy(true);setError("");
+    try {const s=await login(String(data.get("email")),String(data.get("password")));form.reset();setSession(s);}catch(e){setError(e instanceof Error?e.message:"No se pudo iniciar sesión.");}finally{setBusy(false);}
+  }
+  if(session)return <Workspace session={session} logout={()=>{setSession(null);void revoke(session.token);}}/>;
+  return <main className="min-h-screen bg-[#0a0a0d] px-5 py-16 text-white"><div className="mx-auto max-w-md">
+    <a href="/" className="text-sm text-zinc-400 hover:text-white">← Volver a Zamgel Core</a>
+    <div className="mt-8 rounded-3xl border border-zam-orange/25 bg-[#141418] p-7 sm:p-9">
+      <ShieldCheck className="mb-6 h-10 w-10 text-zam-orange" aria-hidden="true"/>
+      <p className="text-xs font-bold tracking-widest text-zam-orange">ZAMGEL CORE · ACCESO PRIVADO</p>
+      <h1 className="mt-3 font-heading text-3xl font-bold">Business Center</h1><p className="mt-3 text-sm leading-6 text-zinc-400">Solo personal autorizado. No existe registro administrativo público en esta interfaz.</p>
+      {!configured?<p role="status" className="mt-6 rounded-xl border border-white/10 p-4 text-sm text-zinc-300">La conexión no está configurada para este entorno.</p>:<form className="mt-6 space-y-5" onSubmit={signIn}>
+      <label className="block text-sm">Correo electrónico<input name="email" type="email" autoComplete="username" required maxLength={254} className={field}/></label>
+      <label className="block text-sm">Contraseña<input name="password" type="password" autoComplete="current-password" required className={field}/></label>
+      <button className={primary+" w-full"} disabled={busy}>{busy?"Verificando…":"Iniciar sesión"}</button></form>}
+      {error&&<p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
+      <p className="mt-6 text-xs text-zinc-500">Preview · Sesión temporal · Sin persistencia de credenciales en el navegador.</p>
+    </div></div></main>;
+}
+function Workspace({session,logout}:{session:Session;logout:()=>void}) {
+  const available=modules.filter(m=>session.staff.role!=="staff"||m.id==="contacts"||m.id==="inquiries");
+  const [tab,setTab]=useState<Module|"home">("home");
+  const [data,setData]=useState<Partial<Record<Module,Row[]>>>({});
+  const [busy,setBusy]=useState(true);
+  const [error,setError]=useState("");
+  const [revision,setRevision]=useState(0);
+  useEffect(()=>{
+    const controller=new AbortController();let alive=true;setBusy(true);setError("");setData({});
+    const target=modules.filter(m=>session.staff.role!=="staff"||m.id==="contacts"||m.id==="inquiries");
+    Promise.all(target.map(async m=>[m.id,await request<Row[]>("/rest/v1/zc_"+m.id+"?select=id,"+m.columns.join(",")+"&order=created_at.desc&limit=50"+(m.id==="activity"?"":"&is_test=eq.true"),session.token,{signal:controller.signal})] as const))
+    .then(rows=>{if(alive)setData(Object.fromEntries(rows));}).catch(e=>{if(alive)setError(e instanceof Error?e.message:"Error de conexión");}).finally(()=>{if(alive)setBusy(false);});
+    return()=>{alive=false;controller.abort();};
+  },[session,revision]);
+  const active=available.find(m=>m.id===tab);
+  return <div className="min-h-screen bg-[#0a0a0d] text-white">
+    <header className="border-b border-white/10 bg-[#111115] px-5 py-4"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4"><div><p className="font-heading text-xl font-bold">ZAMGEL <span className="text-zam-orange">CORE</span></p><p className="text-xs text-zinc-400">Business Center</p></div><div className="flex flex-wrap items-center gap-3"><span className="text-sm">{session.staff.display_name} · <span className="text-zam-orange uppercase">{session.staff.role}</span></span><button className="rounded-xl border border-white/15 p-3" onClick={logout}><LogOut size={18} aria-hidden="true"/><span className="sr-only">Cerrar sesión</span></button></div></div></header>
+    <div className="mx-auto grid max-w-7xl gap-6 px-5 py-8 lg:grid-cols-[220px_1fr]">
+      <nav aria-label="Módulos administrativos" className="flex flex-wrap content-start gap-2 lg:flex-col">
+        <button aria-pressed={tab==="home"} onClick={()=>setTab("home")} className={"flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm "+(tab==="home"?"bg-zam-orange text-black":"bg-[#15151b] text-white")}><LayoutDashboard size={18}/>Inicio</button>
+        {available.map(m=><button key={m.id} aria-pressed={tab===m.id} onClick={()=>setTab(m.id)} className={"flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm "+(tab===m.id?"bg-zam-orange text-black":"bg-[#15151b] text-white")}><m.icon size={18}/>{m.name}</button>)}
+      </nav>
+      <main className="min-w-0"><div className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold tracking-widest text-zam-orange">ENTORNO DE PRUEBAS · SOLO LECTURA</p><h1 className="mt-2 font-heading text-3xl font-bold">{active?.name??"Centro de operaciones"}</h1></div><button type="button" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm" onClick={()=>setRevision(x=>x+1)} disabled={busy}><RefreshCw size={16}/>Actualizar</button></div>
+      <p className="mb-6 text-sm text-zinc-400">Los módulos comerciales muestran únicamente registros de prueba, hasta 50 recientes por módulo. El historial muestra actividad administrativa reciente. Las operaciones de edición y recepción pública aún no están habilitadas.</p>
+      {error?<p role="alert" className="rounded-xl border border-red-900 p-4 text-red-300">{error}</p>:busy?<p role="status">Consultando Supabase…</p>:tab==="home"?<div className="grid gap-4 sm:grid-cols-2">{available.map(m=><button key={m.id} onClick={()=>setTab(m.id)} className="rounded-2xl border border-white/10 bg-[#15151b] p-6 text-left hover:border-zam-orange"><m.icon className="mb-4 text-zam-orange"/><p className="text-sm text-zinc-300">{m.name}</p><p className="mt-2 text-3xl font-bold">{data[m.id]?.length??0}</p><p className="mt-2 text-xs text-zinc-500">Registros recientes</p></button>)}</div>:active&&<div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#15151b]"><table className="w-full text-left text-sm"><thead><tr>{active.columns.map(c=><th key={c} scope="col" className="whitespace-nowrap border-b border-white/10 p-4 text-zinc-400">{labels[c]}</th>)}</tr></thead><tbody>{(data[active.id]??[]).map(row=><tr key={row.id} className="border-b border-white/5">{active.columns.map(c=><td key={c} className="p-4">{fmt(row[c],c)}</td>)}</tr>)}</tbody></table>{!data[active.id]?.length&&<p className="p-6 text-zinc-400">Todavía no hay registros.</p>}</div>}
+      </main></div>
+  </div>;
+}

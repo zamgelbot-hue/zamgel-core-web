@@ -1,0 +1,3 @@
+# Preview access
+
+Route /business-center. Vercel environment variables are scoped to core-business-center Preview. The UI is read-only and queries at most 50 test rows per module; activity shows recent administrative events. Login uses Supabase Auth password REST endpoint and checks active zc_staff membership under RLS. Session token is memory-only, expires after at most 20 minutes, no refresh. No signup form, no writes, no public intake. Before production: provision owner manually, disable public signup at Auth configuration if appropriate, verify role/session tests, implement supported SDK session management and MFA, isolate environments, and approve release. No private keys in browser. Do not publish real commercial data in this preview.
