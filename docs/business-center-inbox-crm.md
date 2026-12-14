@@ -1,0 +1,3 @@
+# Inbox & CRM preview
+
+Manual creation and editing only; all authenticated commercial rows are restricted to is_test=true at database level. Quotes/projects remain read-only. No deletion, public intake or external messages. Optimistic concurrency uses updated_at. Search and filters cover up to 50 recent rows. SQL role simulation passed for owner contact/inquiry insert and inquiry update, real-row insert/update denial, nonstaff read/write denial; rolled back. Browser QA and other roles remain pending. Security advisor warns leaked password protection disabled. Never enter real customer data in this preview.
