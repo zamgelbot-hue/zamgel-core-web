@@ -1,0 +1,11 @@
+# ZC access policy — private agency
+Public visitors can browse and request a quote only. No public website builder, project creation or customer self-registration UI. Approved customers receive administrator-provisioned access after commercial agreement. An authenticated account without an active project membership has no client portal access, and clients have no internal admin permissions.
+
+## Hosted Auth configuration — release blocker
+In the Zamgel Core Supabase project, Authentication / Sign In / Providers or General settings: disable Allow new users to sign up and anonymous sign-ins; keep Confirm email enabled. Require current password when changing password, enable secure password change and review minimum length, leaked-password protection, MFA and redirect allowlist. Connector does not expose hosted Auth configuration; these settings are not verified or changed by this commit. Verify an unauthenticated signup attempt is rejected in a controlled test before release. Do not modify other Supabase projects.
+
+## Account lifecycle
+Preferred: admin invitation to verified customer email, one-time activation link, customer chooses password privately. Production email SMTP, invitation callback and recovery flow are not yet implemented. Never request permanent passwords or save them in CRM. Temporary-password onboarding is a test-only manual alternative; mandatory first-login rotation is not yet implemented and must not be represented as enforced. Membership must be explicitly assigned by owner/admin. Revoke membership to remove project access.
+
+## Preview implementation
+Client login additionally checks confirmed email and non-anonymous identity. My Account provides password change, validates matching new password (at least 12 characters, max 72 UTF-8 bytes), reauthenticates current credentials against Supabase Auth, updates only the authenticated user, attempts global sign-out, clears local session and requires login again. No password storage or administrator secret. Existing access JWTs may remain valid until expiration; membership RLS remains enforced. Browser QA with a separate test account required, including wrong current password, valid rotation and old password rejection. No actual user password changed during development. Do not use real customer data.
