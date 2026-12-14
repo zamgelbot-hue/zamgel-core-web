@@ -56,7 +56,7 @@ export const portfolio: PortfolioProject[] = [
         "Links & galleries"
       ]
     ],
-    "url": "https://santiel3d.com",
+    "url": "https://santiel3d.com/connect",
     "ecosystem": true,
     "featured": true
   },
