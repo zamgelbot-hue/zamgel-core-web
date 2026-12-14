@@ -17,10 +17,12 @@ import { Planes } from "./pages/Planes";
 import { EnglishPage } from "./pages/EnglishPage";
 import { QuoteBuilder } from "./components/sections/CommercialTools";
 
+const ClientPortal = lazy(() => import("./pages/ClientPortal"));
 const BusinessCenter = lazy(() => import("./pages/BusinessCenter"));
 
 export default function App() {
   const path = window.location.pathname;
+  if (path === "/client-portal" || path === "/client-portal/") return <Suspense fallback={<p className="p-6 text-white">Cargando…</p>}><ClientPortal /></Suspense>;
   if (path === "/business-center" || path === "/business-center/") return <Suspense fallback={<p className="p-6 text-white">Cargando…</p>}><BusinessCenter /></Suspense>;
 
   if (path === "/en" || path === "/en/") return <EnglishPage />;
