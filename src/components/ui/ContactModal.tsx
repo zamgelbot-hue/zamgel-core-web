@@ -2,7 +2,7 @@
 
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { X, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 

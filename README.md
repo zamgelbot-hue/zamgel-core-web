@@ -1,20 +1,20 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# ZAMGEL CORE
 
-# Run and deploy your AI Studio app
+Commercial website built with React, TypeScript and Vite. The original site was bootstrapped in Google AI Studio.
 
-This contains everything you need to run your app locally.
+## Local development
 
-View your app in AI Studio: https://ai.studio/apps/8380f402-d886-4272-bd68-c8e247e305ca
+Use Node.js 24.x (matching the Vercel project) and npm.
 
-## Run Locally
+```sh
+npm ci
+npm run lint
+npm run build
+npm run dev -- --host 127.0.0.1
+```
 
-**Prerequisites:**  Node.js
+Open http://localhost:3000. No API keys are needed for the current static site.
 
+## Deployment
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Use a separate development branch and Vercel Preview. Do not merge into `main` or promote to production without owner approval.
