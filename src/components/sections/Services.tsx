@@ -6,45 +6,21 @@ import {
   Workflow,
   Database,
   PenTool,
+  ShoppingCart,
+  Nfc,
+  Settings,
 } from "lucide-react";
 
 const services = [
-  {
-    icon: Globe,
-    title: "Páginas Web Modernas",
-    description:
-      "Landing pages y sitios modernos optimizados para negocios, marcas y presencia digital.",
-  },
-  {
-    icon: LayoutDashboard,
-    title: "Paneles Administrativos",
-    description:
-      "Dashboards y herramientas internas para administrar clientes, pedidos, productos o información.",
-  },
-  {
-    icon: Boxes,
-    title: "Sistemas Personalizados",
-    description:
-      "Soluciones adaptadas a las necesidades reales de cada negocio y flujo de trabajo.",
-  },
-  {
-    icon: Workflow,
-    title: "Automatización Básica",
-    description:
-      "Procesos digitales simples para ahorrar tiempo y mejorar organización.",
-  },
-  {
-    icon: Database,
-    title: "Inventarios y Gestión",
-    description:
-      "Control de productos, pedidos, estados y operaciones desde una plataforma central.",
-  },
-  {
-    icon: PenTool,
-    title: "Diseño y Branding",
-    description:
-      "Interfaces modernas, branding digital y experiencia visual enfocada en impacto profesional.",
-  },
+  { icon: Globe, title: "Páginas web profesionales", description: "Sitios adaptados a móviles para presentar servicios, generar contactos y facilitar que tus clientes encuentren tu negocio." },
+  { icon: ShoppingCart, title: "Tiendas y catálogos digitales", description: "Muestra productos, precios y opciones de pedido. Integramos comercio electrónico y pagos según el alcance de tu proyecto." },
+  { icon: LayoutDashboard, title: "Sistemas administrativos", description: "Paneles para gestionar clientes, pedidos, productos, equipos e información desde un mismo lugar." },
+  { icon: Boxes, title: "Plataformas personalizadas", description: "Aplicaciones web diseñadas alrededor de los procesos y necesidades de tu negocio." },
+  { icon: Workflow, title: "Automatización e integraciones", description: "Conecta herramientas y simplifica tareas repetitivas con flujos de trabajo adaptados a tu operación." },
+  { icon: Database, title: "Inventarios y gestión", description: "Organiza existencias, movimientos, pedidos y operaciones con herramientas de control a medida." },
+  { icon: Nfc, title: "Conectividad NFC y QR", description: "Conecta productos físicos, tarjetas y puntos de atención con perfiles, catálogos y enlaces digitales." },
+  { icon: PenTool, title: "Diseño e identidad digital", description: "Diseño de interfaces, imagen de marca y experiencias digitales coherentes con tu negocio." },
+  { icon: Settings, title: "Mantenimiento y evolución", description: "Mejoras, actualizaciones y soporte acordados para acompañar el crecimiento de tu plataforma." },
 ];
 
 export default function Services() {
@@ -70,8 +46,12 @@ export default function Services() {
           </div>
 
           <h2 className="font-heading text-5xl lg:text-6xl text-white max-w-4xl leading-[1.05]">
-            Soluciones digitales enfocadas en resultados reales.
+            Desde tu primera página hasta un sistema para tu negocio.
           </h2>
+          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-zinc-400">
+            Elige el punto de partida que necesitas. Definimos las funcionalidades,
+            integraciones y alcance de cada proyecto contigo.
+          </p>
         </motion.div>
 
         {/* Grid */}

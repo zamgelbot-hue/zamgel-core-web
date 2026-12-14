@@ -10,9 +10,21 @@ import {
   Building2,
   CalendarClock,
   MapPin,
+  Car,
+  HardHat,
 } from "lucide-react";
 
 const businessTypes = [
+  {
+    title: "Llantas y talleres automotrices",
+    text: "Catálogo de rines y llantas, servicios, galería de trabajos, ubicación y solicitudes de cotización.",
+    icon: Car,
+  },
+  {
+    title: "Construcción y servicios técnicos",
+    text: "Presentación de proyectos, áreas de servicio, galerías y solicitudes de presupuesto para contratistas.",
+    icon: HardHat,
+  },
   {
     title: "Barberías y salones",
     text: "Páginas con servicios, barberos, perfiles, ubicación, WhatsApp, citas y galería de trabajos.",

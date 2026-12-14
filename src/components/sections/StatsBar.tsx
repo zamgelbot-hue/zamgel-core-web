@@ -1,18 +1,18 @@
 // 📍 Ruta del archivo: src/components/sections/StatsBar.tsx
 
 import { motion } from "motion/react";
-import { Rocket, Users, Code2, Shield, Globe } from "lucide-react";
+import { Rocket, LayoutDashboard, Code2, Shield, Globe } from "lucide-react";
 
 const stats = [
   {
     icon: Rocket,
-    value: "5",
-    label: "Proyectos reales",
+    value: "Web",
+    label: "Presencia digital",
   },
   {
-    icon: Users,
-    value: "4",
-    label: "Clientes activos",
+    icon: LayoutDashboard,
+    value: "Gestión",
+    label: "Operación digital",
   },
   {
     icon: Code2,
@@ -21,8 +21,8 @@ const stats = [
   },
   {
     icon: Shield,
-    value: "100%",
-    label: "Compromiso real",
+    value: "Soporte",
+    label: "Mejora continua",
   },
   {
     icon: Globe,
@@ -58,7 +58,7 @@ export function StatsBar() {
                 <div className="relative z-10 flex flex-col items-center">
                   <Icon className="w-5 h-5 text-zam-orange mb-4" />
 
-                  <div className="font-heading text-4xl text-white mb-2">
+                  <div className="font-heading text-2xl md:text-3xl text-white mb-2">
                     {stat.value}
                   </div>
 

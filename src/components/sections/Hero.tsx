@@ -32,7 +32,7 @@ export function Hero() {
               className="mb-8 inline-flex items-center gap-2 rounded-full border border-zam-orange/20 bg-black/35 px-3 py-1 text-xs font-bold tracking-widest text-zam-orange shadow-[0_0_28px_rgba(255,122,0,0.12)] backdrop-blur-xl"
             >
               <Hexagon className="h-3 w-3 fill-zam-orange text-zam-orange" />
-              AGENCIA DIGITAL PREMIUM
+              DESARROLLO TECNOLÓGICO · HOUSTON, TX
             </motion.div>
 
             <motion.h1
@@ -41,14 +41,11 @@ export function Hero() {
               transition={{ duration: 1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="mb-7 text-5xl font-bold leading-[1.05] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.5)] md:text-6xl lg:text-[4rem]"
             >
-              Construimos
+              Tecnología para
               <br />
-              sistemas digitales
-              <br />
-              modernos que
-              <br />
+              hacer crecer
               <span className="mt-2 block text-zam-orange text-glow-orange">
-                impulsan negocios.
+                tu negocio.
               </span>
             </motion.h1>
 
@@ -58,10 +55,9 @@ export function Hero() {
               transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
               className="mb-11 max-w-lg text-lg font-light leading-relaxed text-zam-silver/80 md:text-xl"
             >
-              Desarrollamos plataformas, aplicaciones y experiencias digitales
-              escalables, rápidas y seguras.
-              <br />
-              Del concepto al sistema completo.
+              Creamos páginas web, tiendas en línea y sistemas personalizados para
+              ayudarte a mostrar tus servicios, conectar con clientes y organizar
+              tu operación. Desde una primera página hasta una plataforma completa.
             </motion.p>
 
             <motion.div
@@ -90,7 +86,7 @@ export function Hero() {
                 <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                 <div className="absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-[120%]" />
                 <MessageSquareText className="relative z-10 h-4 w-4 text-zam-orange" />
-                <span className="relative z-10">Hablemos de tu proyecto</span>
+                <span className="relative z-10">Solicitar cotización</span>
                 <ArrowRight className="relative z-10 h-4 w-4 text-zam-orange transition-transform duration-300 group-hover:translate-x-1" />
               </button>
             </motion.div>

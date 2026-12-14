@@ -28,16 +28,16 @@ export function FinalCTA() {
             </div>
 
             <h2 className="font-heading text-5xl lg:text-7xl text-white leading-[1.02] mb-8">
-              Construyamos algo
+              Tu próximo proyecto
               <span className="block text-zam-orange text-glow-orange">
-                moderno y funcional.
+                empieza aquí.
               </span>
             </h2>
 
             <p className="max-w-3xl mx-auto text-zinc-400 text-lg leading-relaxed mb-12">
-              Si tienes una idea, negocio o proyecto digital que quieras
-              mejorar, podemos ayudarte a construir una solución moderna,
-              organizada y escalable paso a paso.
+              Cuéntanos qué necesita tu negocio: una página web, un catálogo,
+              una tienda o un sistema para administrar tus operaciones.
+              Revisaremos contigo el alcance y las opciones para cotizar tu proyecto.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
@@ -47,7 +47,7 @@ export function FinalCTA() {
                 className="group relative overflow-hidden rounded-2xl bg-zam-orange px-10 py-5 text-black font-semibold tracking-[0.15em] uppercase transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,122,0,0.35)]"
               >
                 <span className="relative z-10 flex items-center gap-3">
-                  Hablemos
+                  Solicitar cotización
                   <ArrowUpRight className="w-5 h-5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
                 </span>
               </button>

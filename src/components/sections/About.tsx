@@ -25,7 +25,7 @@ export function About() {
           </div>
 
           <h2 className="font-heading text-5xl lg:text-6xl text-white leading-[1.05] max-w-2xl">
-            Tecnología moderna con enfoque realista.
+            Creamos tecnología que también usamos.
           </h2>
         </motion.div>
 
@@ -38,14 +38,15 @@ export function About() {
           className="space-y-8"
         >
           <p className="text-zinc-300 text-lg leading-relaxed">
-            Zamgel Core es un estudio digital enfocado en construir experiencias
-            modernas, herramientas funcionales y sistemas prácticos para
-            negocios reales.
+            Zamgel Core es un estudio de desarrollo tecnológico con base en Houston,
+            Texas. Diseñamos sitios web y sistemas digitales a medida para negocios
+            que quieren mejorar su presencia y organizar sus operaciones.
           </p>
           <p className="text-zinc-500 leading-relaxed">
-            Nuestro enfoque combina diseño visual premium, organización,
-            automatización y desarrollo web moderno utilizando tecnologías
-            actuales como React, Next.js, Tailwind y Supabase.
+            Desarrollamos nuestros propios proyectos, SANTIEL 3D y SANTIEL CONNECT,
+            donde aplicamos comercio digital, gestión de pedidos, perfiles
+            personalizados y conectividad NFC. Esa experiencia guía nuestras
+            soluciones para otros negocios.
           </p>
           <p className="text-zinc-500 leading-relaxed">
             Creemos en crecer paso a paso, construir con transparencia y
