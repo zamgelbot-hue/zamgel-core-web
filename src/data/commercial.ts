@@ -26,6 +26,14 @@ export const portfolio: PortfolioProject[] = [
       [
         "Administración",
         "Administration"
+      ],
+      [
+        "Cotizador personalizado",
+        "Custom quote builder"
+      ],
+      [
+        "Juegos y puntos",
+        "Games & points"
       ]
     ],
     "url": "https://santiel3d.com",
@@ -54,6 +62,14 @@ export const portfolio: PortfolioProject[] = [
       [
         "Enlaces y galerías",
         "Links & galleries"
+      ],
+      [
+        "Plantillas y diseños",
+        "Templates & designs"
+      ],
+      [
+        "Catálogo digital",
+        "Digital catalog"
       ]
     ],
     "url": "https://santiel3d.com/connect",
@@ -88,21 +104,29 @@ export const portfolio: PortfolioProject[] = [
     "id": "m-installations",
     "name": "M Installations",
     "kind": [
-      "Web de servicios",
-      "Service website"
+      "Web interactiva",
+      "Interactive website"
     ],
     "desc": [
-      "Referencia de página comercial para presentar servicios de instalación y facilitar el contacto con un negocio.",
-      "A commercial website example for presenting installation services and facilitating contact with a business."
+      "Sitio comercial bilingüe para instalaciones de seguridad y tecnología, con galería filtrable y demostración visual de visión diurna y nocturna.",
+      "Bilingual commercial website for security and technology installation, featuring a filterable gallery and day/night vision demonstration."
     ],
     "features": [
       [
-        "Servicios",
-        "Services"
+        "Simulador visual",
+        "Visual simulator"
       ],
       [
-        "Presencia digital",
-        "Digital presence"
+        "Galería con filtros",
+        "Filterable gallery"
+      ],
+      [
+        "Cotizaciones por WhatsApp",
+        "WhatsApp inquiries"
+      ],
+      [
+        "ES/EN",
+        "ES/EN"
       ]
     ],
     "url": "https://m-installations.vercel.app/"
@@ -120,12 +144,20 @@ export const portfolio: PortfolioProject[] = [
     ],
     "features": [
       [
-        "Concepto comercial",
-        "Commercial concept"
+        "Diseño bilingüe",
+        "Bilingual design"
       ],
       [
-        "Demostración",
-        "Demo"
+        "Galería de servicios",
+        "Service gallery"
+      ],
+      [
+        "Formulario de estimados",
+        "Estimate form"
+      ],
+      [
+        "Diseño móvil",
+        "Mobile design"
       ]
     ]
   },
@@ -256,7 +288,6 @@ export const planReferences: PlanReference[] = [
       "More sections, contact, location, basic SEO and service presentation."
     ],
     "examples": [
-      "m-installations",
       "quintero"
     ]
   },
@@ -271,11 +302,12 @@ export const planReferences: PlanReference[] = [
       "Custom visual experience with galleries, animation and interactions."
     ],
     "examples": [
+      "m-installations",
       "lamesa"
     ],
     "note": [
-      "Referencia de interacción, no incluye un sistema multijugador.",
-      "Interaction reference only; multiplayer system not included."
+      "M Installations muestra interactividad comercial; La Mesa Familiar es una referencia de interacción, no de un sistema multijugador incluido.",
+      "M Installations demonstrates commercial interactivity; La Mesa Familiar is an interaction reference, not an included multiplayer system."
     ]
   },
   {

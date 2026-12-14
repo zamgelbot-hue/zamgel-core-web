@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { ArrowUpRight, Boxes, Globe, Nfc } from "lucide-react";
 import { portfolio, planReferences, localize as t, type Language, type PortfolioProject } from "../../data/commercial";
+import { ProjectGallery } from "./ProjectGallery";
+import { portfolioGallery } from "../../data/portfolio-gallery";
 
 const categories = [
   { id: "all", label: ["Todos", "All"] as [string,string], projects: [] as string[] },
   { id: "web", label: ["Páginas web", "Websites"] as [string,string], projects: ["santiel-tv","m-installations","quintero","velasquez"] },
   { id: "commerce", label: ["Comercio", "Commerce"] as [string,string], projects: ["santiel-3d","velasquez","snack"] },
   { id: "management", label: ["Administración", "Management"] as [string,string], projects: ["santiel-3d","txs","velasquez","snack"] },
-  { id: "interactive", label: ["Plataformas", "Platforms"] as [string,string], projects: ["lamesa","txs","santiel-3d","santiel-connect"] },
+  { id: "interactive", label: ["Plataformas", "Platforms"] as [string,string], projects: ["lamesa","txs","santiel-3d","santiel-connect","m-installations"] },
   { id: "nfc", label: ["NFC y QR", "NFC & QR"] as [string,string], projects: ["santiel-connect"] },
   { id: "demo", label: ["Demostraciones", "Demos"] as [string,string], projects: ["quintero"] },
 ];
@@ -20,10 +22,11 @@ export function quoteHref(lang: Language, plan = "", project = "") {
 }
 function ProjectCard({ project: p, lang }: { project: PortfolioProject; lang: Language }) {
   const en = lang === "en";
+  const gallery = portfolioGallery[p.id] ?? [];
   const Icon = p.id === "santiel-3d" ? Boxes : p.id === "santiel-connect" ? Nfc : Globe;
   return (
     <article id={p.id} className={"flex min-w-0 scroll-mt-32 flex-col overflow-hidden rounded-3xl border bg-black/45 " + (p.featured ? "border-zam-orange/35" : "border-white/10")}>
-      {p.image && <img src={p.image} alt={p.name} loading="lazy" className="aspect-video w-full border-b border-white/10 object-cover object-top" />}
+      {gallery.length > 0 ? <ProjectGallery project={p.name} images={gallery} lang={lang}/> : p.image && <img src={p.image} alt={p.name} loading="lazy" className="aspect-video w-full border-b border-white/10 object-cover object-top" />}
       <div className="flex flex-1 flex-col p-6 md:p-7">
         <div className="mb-5 flex items-center justify-between gap-3">
           <Icon aria-hidden="true" className="h-8 w-8 shrink-0 text-zam-orange" />
@@ -36,9 +39,10 @@ function ProjectCard({ project: p, lang }: { project: PortfolioProject; lang: La
           <summary className="cursor-pointer text-sm font-semibold text-white">{en ? "Project details" : "Detalles del proyecto"}</summary>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-300">{p.features.map(item=><li key={item[0]}>{t(item,lang)}</li>)}</ul>
           <p className="mt-3 text-xs leading-5 text-zinc-400">{en ? "Features shown are references; final project scope is quoted separately." : "Las funciones mostradas son referencias; el alcance final se cotiza por separado."}</p>
-          <a href={quoteHref(lang, "", p.id)} className="mt-3 inline-block text-sm font-semibold text-zam-orange hover:underline">{en ? "Request something similar" : "Solicitar algo similar"}</a>
+
         </details>
-        {p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex min-h-11 items-center gap-2 font-semibold text-zam-orange hover:underline">{p.ecosystem ? (en ? "Visit Santiel ecosystem" : "Visitar ecosistema Santiel") : (en ? "Visit website" : "Visitar sitio")} <ArrowUpRight aria-hidden="true" size={17}/><span className="sr-only"> ({en ? "new tab" : "nueva pestaña"})</span></a> : <p className="mt-auto text-sm text-zinc-400">{en ? "Demo link pending review" : "Enlace de demo pendiente de revisión"}</p>}
+        <a href={quoteHref(lang, "", p.id)} className="mb-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-zam-orange/35 px-4 py-2 text-sm font-bold text-zam-orange hover:bg-zam-orange hover:text-black">{en ? "Request something similar" : "Solicitar algo similar"}</a>
+        {p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex min-h-11 items-center gap-2 font-semibold text-zam-orange hover:underline">{p.ecosystem ? (en ? "Visit Santiel Connect" : "Visitar Santiel Connect") : (en ? "Visit website" : "Visitar sitio")} <ArrowUpRight aria-hidden="true" size={17}/><span className="sr-only"> ({en ? "new tab" : "nueva pestaña"})</span></a> : <p className="mt-auto text-sm text-zinc-400">{en ? "Demo link pending review" : "Enlace de demo pendiente de revisión"}</p>}
       </div>
     </article>
   );
@@ -56,9 +60,9 @@ export function PortfolioCatalog({ lang = "es" }: { lang?: Language }) {
     <p className="mb-5 text-sm text-zinc-400" aria-live="polite">{visible.length} {en ? "projects" : "proyectos"}</p>
     {visible.some(p=>p.featured) && <><h3 className="mb-2 font-heading text-3xl font-bold text-white">{en ? "Our flagship platforms" : "Nuestros proyectos insignia"}</h3>
     <p className="mb-6 text-zinc-400">{en ? "Real examples of technology for commerce and connectivity." : "Ejemplos de tecnología para comercio y conectividad."}</p>
-    <div className="grid gap-5 md:grid-cols-2">{visible.filter(p=>p.featured).map(p=><ProjectCard key={p.id} project={p} lang={lang}/>)}</div></>}
+    <div className="grid items-start gap-5 md:grid-cols-2">{visible.filter(p=>p.featured).map(p=><ProjectCard key={p.id} project={p} lang={lang}/>)}</div></>}
     {visible.some(p=>!p.featured) && <><h3 className="mb-6 mt-12 font-heading text-3xl font-bold text-white">{en ? "Websites, systems & demos" : "Páginas web, sistemas y demostraciones"}</h3>
-    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{visible.filter(p=>!p.featured).map(p=><ProjectCard key={p.id} project={p} lang={lang}/>)}</div></>}
+    <div className="grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">{visible.filter(p=>!p.featured).map(p=><ProjectCard key={p.id} project={p} lang={lang}/>)}</div></>}
   </div>;
 }
 
