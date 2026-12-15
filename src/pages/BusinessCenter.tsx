@@ -20,7 +20,7 @@ type Module = "inquiries" | "contacts" | "quotes" | "projects" | "finance" | "se
 const modules = [
   { id:"inquiries", name:"ZC Inbox", icon:Inbox, columns:["name","business","status","created_at"], fields:"contact_id,contact_method,language,source,package_key,project_reference,requested_features,budget_range,details,updated_at" },
   { id:"contacts", name:"ZC CRM", icon:Users, columns:["name","business","stage","created_at"], fields:"email,phone,language,notes,updated_at" },
-  { id:"quotes", name:"ZC Quotes", icon:FileText, columns:["title","amount_cents","status","created_at"], fields:"contact_id,inquiry_id,scope,valid_until,updated_at" },
+  { id:"quotes", name:"ZC Quotes", icon:FileText, columns:["title","amount_cents","status","created_at"], fields:"contact_id,inquiry_id,scope,valid_until,updated_at,pricing_detail,recurring_monthly_cents,recurring_annual_cents" },
   { id:"projects", name:"ZC Projects", icon:FolderKanban, columns:["title","status","target_date","created_at"], fields:"contact_id,quote_id,description,updated_at" },
   { id:"finance", name:"ZC Finance", icon:Wallet, columns:["kind","amount_cents","created_at"], fields:"project_id,category,method,occurred_on,note,reverses_id" },
   { id:"services", name:"ZC Domains & Hosting", icon:Globe, columns:["title","kind","status","created_at"], fields:"project_id,provider,reference_url,cost_cents,renewal_cents,cycle,purchased_on,renews_on,auto_renew,notes,updated_at" },
