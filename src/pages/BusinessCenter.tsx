@@ -1,6 +1,7 @@
+import {ADMIN_SESSION_KEY,expiryFromAuth,readSession,writeSession,clearSession,tabStorage} from "./previewSession.js";
 import { ClientAccessCenter } from "./ClientAccessCenter";
 import { NotificationCenter } from "./NotificationCenter";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useRef, type FormEvent } from "react";
 import { MessagesCenter } from "./ProjectMessages";
 import { ModuleCenter } from "./ModuleCenter";
 import { ProjectStudio } from "./ProjectStudio";
@@ -54,14 +55,17 @@ async function request<T>(path:string, token?:string, init:RequestInit={}):Promi
 async function revoke(token:string) {
   try { await request<void>("/auth/v1/logout?scope=local",token,{method:"POST"}); } catch { /* local session is discarded regardless */ }
 }
-async function login(email:string,password:string):Promise<Session> {
-  const auth=await request<{access_token:string;expires_in:number;user:{id:string}}>("/auth/v1/token?grant_type=password",undefined,{method:"POST",body:JSON.stringify({email,password})});
-  if(!auth.access_token||!auth.user?.id||!Number.isFinite(auth.expires_in)||auth.expires_in<=0) throw new Error("Sesión inválida.");
-  try {
-    const staff=await request<Staff[]>("/rest/v1/zc_staff?select=display_name,role,active&user_id=eq."+encodeURIComponent(auth.user.id),auth.access_token);
-    if(staff.length!==1||!staff[0].active||!["owner","admin","staff"].includes(staff[0].role)) throw new Error("Esta cuenta no tiene acceso al Business Center.");
-    return {token:auth.access_token,expires:Date.now()+Math.min(auth.expires_in,1200)*1000,staff:staff[0]};
-  } catch(e) { await revoke(auth.access_token); throw e; }
+async function verifyStaff(token:string,expires:number):Promise<Session>{
+  const user=await request<{id:string;email_confirmed_at?:string;is_anonymous?:boolean}>("/auth/v1/user",token);
+  if(!user?.id||!user.email_confirmed_at||user.is_anonymous===true||Date.now()>=expires)throw Error("Sesión inválida.");
+  const staff=await request<Staff[]>("/rest/v1/zc_staff?select=display_name,role,active&user_id=eq."+encodeURIComponent(user.id),token);
+  if(staff.length!==1||!staff[0].active||!["owner","admin","staff"].includes(staff[0].role)||Date.now()>=expires)throw Error("Esta cuenta no tiene acceso al Business Center.");
+  return {token,expires,staff:staff[0]};
+}
+async function login(email:string,password:string):Promise<Session>{
+  const auth=await request<{access_token:string;expires_in:number}>("/auth/v1/token?grant_type=password",undefined,{method:"POST",body:JSON.stringify({email,password})});
+  if(!auth.access_token)throw Error("Sesión inválida.");
+  try{return await verifyStaff(auth.access_token,expiryFromAuth(auth.expires_in));}catch(e){await revoke(auth.access_token);throw e;}
 }
 function fmt(value:unknown,column:string) {
   if(value===null||value===undefined||value==="")return "—";
@@ -72,14 +76,20 @@ function fmt(value:unknown,column:string) {
 export default function BusinessCenter() {
   const [session,setSession]=useState<Session|null>(null);
   const [busy,setBusy]=useState(false);
+  const [restoring,setRestoring]=useState(true);const loginLock=useRef(false);
   const [error,setError]=useState("");
   useEffect(()=>{const previous=document.title;document.title="ZC Business Center | Acceso privado";const meta=document.createElement("meta");meta.name="robots";meta.content="noindex,nofollow";document.head.append(meta);return()=>{document.title=previous;meta.remove();}},[]);
-  useEffect(()=>{if(!session)return;const timeout=window.setTimeout(()=>{setSession(null);setError("Sesión finalizada. Vuelve a iniciar sesión.");void revoke(session.token);},Math.max(0,session.expires-Date.now()));return()=>window.clearTimeout(timeout);},[session]);
+  useEffect(()=>{let alive=true;const cached=configured?readSession(tabStorage(),ADMIN_SESSION_KEY):null;
+    if(!cached){setRestoring(false);return;}
+    void verifyStaff(cached.token,cached.expires).then(s=>{if(alive)setSession(s);}).catch(()=>{if(alive){clearSession(tabStorage(),ADMIN_SESSION_KEY);setError("No se pudo restaurar la sesión. Vuelve a iniciar sesión.");}}).finally(()=>{if(alive)setRestoring(false);});return()=>{alive=false;};
+  },[]);
+  useEffect(()=>{if(!session)return;const timeout=window.setTimeout(()=>{clearSession(tabStorage(),ADMIN_SESSION_KEY);setSession(null);setError("Sesión finalizada. Vuelve a iniciar sesión.");void revoke(session.token);},Math.max(0,session.expires-Date.now()));return()=>window.clearTimeout(timeout);},[session]);
   async function signIn(e:FormEvent<HTMLFormElement>) {
-    e.preventDefault();const form=e.currentTarget;const data=new FormData(form);setBusy(true);setError("");
-    try {const s=await login(String(data.get("email")),String(data.get("password")));form.reset();setSession(s);}catch(e){setError(e instanceof Error?e.message:"No se pudo iniciar sesión.");}finally{setBusy(false);}
+    e.preventDefault();if(loginLock.current||restoring)return;loginLock.current=true;const form=e.currentTarget;const data=new FormData(form);setBusy(true);setError("");
+    try {const s=await login(String(data.get("email")),String(data.get("password")));form.reset();writeSession(tabStorage(),ADMIN_SESSION_KEY,s);setSession(s);}catch(e){setError(e instanceof Error?e.message:"No se pudo iniciar sesión.");}finally{loginLock.current=false;setBusy(false);}
   }
-  if(session)return <Workspace session={session} logout={()=>{setSession(null);void revoke(session.token);}}/>;
+  if(restoring)return <main className="min-h-screen bg-[#0a0a0d] p-8 text-white"><p role="status">Verificando sesión…</p></main>;
+  if(session)return <Workspace session={session} logout={()=>{clearSession(tabStorage(),ADMIN_SESSION_KEY);setSession(null);void revoke(session.token);}}/>;
   return <main className="min-h-screen bg-[#0a0a0d] px-5 py-16 text-white"><div className="mx-auto max-w-md">
     <a href="/" className="text-sm text-zinc-400 hover:text-white">← Volver a Zamgel Core</a>
     <div className="mt-8 rounded-3xl border border-zam-orange/25 bg-[#141418] p-7 sm:p-9">
@@ -91,7 +101,7 @@ export default function BusinessCenter() {
       <label className="block text-sm">Contraseña<input name="password" type="password" autoComplete="current-password" required className={field}/></label>
       <button className={primary+" w-full"} disabled={busy}>{busy?"Verificando…":"Iniciar sesión"}</button></form>}
       {error&&<p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
-      <p className="mt-6 text-xs text-zinc-500">Preview · Sesión temporal · Sin persistencia de credenciales en el navegador.</p>
+      <p className="mt-6 text-xs text-zinc-500">Preview · Sesión temporal en esta pestaña · No se guarda tu contraseña.</p>
     </div></div></main>;
 }
 function Workspace({session,logout}:{session:Session;logout:()=>void}) {

@@ -1,3 +1,4 @@
+import {CLIENT_SESSION_KEY,expiryFromAuth,readSession,writeSession,clearSession,tabStorage} from "./previewSession.js";
 import {ClientTimeline} from "./ClientTimeline";
 import { NotificationCenter } from "./NotificationCenter";
 import { ProjectMessages } from "./ProjectMessages";
@@ -10,20 +11,32 @@ type AuthResponse={access_token:string;expires_in:number;user:{id:string;email?:
 const url=import.meta.env.VITE_ZC_SUPABASE_URL as string|undefined,key=import.meta.env.VITE_ZC_SUPABASE_PUBLISHABLE_KEY as string|undefined;
 const configured=url==="https://tifjyjbquigksgvlqqak.supabase.co"&&!!key?.startsWith("sb_publishable_");
 async function api<T>(path:string,token?:string,init:RequestInit={}):Promise<T>{if(!configured)throw Error("Preview no configurado.");const h=new Headers(init.headers);h.set("apikey",key!);if(token)h.set("Authorization","Bearer "+token);if(init.body)h.set("Content-Type","application/json");const r=await fetch(url+path,{...init,headers:h,cache:"no-store",credentials:"omit",redirect:"error"});if(!r.ok)throw Error("No se pudo completar la operación.");return r.status===204?undefined as T:await r.json() as T;}
+async function verifyClient(token:string,expires:number):Promise<Session>{
+ const user=await api<AuthResponse["user"]>("/auth/v1/user",token);
+ if(!user?.id||!user.email||!user.email_confirmed_at||user.is_anonymous===true||Date.now()>=expires)throw Error("Invalid session");
+ const membership=await api<Row[]>("/rest/v1/zc_portal_members?select=id&user_id=eq."+encodeURIComponent(user.id)+"&active=eq.true&limit=1",token);
+ if(!membership.length)throw Error("Not invited");
+ const staff=await api<Row[]>("/rest/v1/zc_staff?select=user_id&user_id=eq."+encodeURIComponent(user.id),token);
+ if(staff.length||Date.now()>=expires)throw Error("Use staff portal");
+ return {token,expires,email:user.email,userId:user.id};
+}
 const field="mt-2 w-full rounded-xl border border-white/15 bg-black/40 p-3 text-white";
 const stages:Record<string,[string,string]>={planning:["Planeación","Planning"],design:["Diseño","Design"],development:["Desarrollo","Development"],review:["Revisión","Review"],delivered:["Entregado","Delivered"]};
 const str=(r:Row,k:string)=>String(r[k]??"");
 export default function ClientPortal(){
  const [en,setEn]=useState(false),[session,setSession]=useState<Session|null>(null),[projects,setProjects]=useState<Row[]>([]),[selected,setSelected]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[refresh,setRefresh]=useState(0);
- const lock=useRef(false);
+ const lock=useRef(false);const [restoring,setRestoring]=useState(true);
  const [account,setAccount]=useState(false),[changing,setChanging]=useState(false),[accountError,setAccountError]=useState(""),[notice,setNotice]=useState("");
  const passwordLock=useRef(false);
  const t=(es:string,eng:string)=>en?eng:es;
  useEffect(()=>{const old=document.title;document.title="Zamgel Core | Client Portal";const meta=document.createElement("meta");meta.name="robots";meta.content="noindex,nofollow";document.head.append(meta);return()=>{document.title=old;meta.remove();};},[]);
- function logout(){const token=session?.token;setAccount(false);setAccountError("");setSession(null);setProjects([]);setSelected("");if(token)void api("/auth/v1/logout?scope=local",token,{method:"POST"}).catch(()=>{});}
- useEffect(()=>{if(!session)return;const timer=window.setTimeout(()=>{setSession(null);setProjects([]);setSelected("");void api("/auth/v1/logout?scope=local",session.token,{method:"POST"}).catch(()=>{});},Math.max(0,session.expires-Date.now()));return()=>window.clearTimeout(timer);},[session]);
+ useEffect(()=>{let alive=true;const cached=configured?readSession(tabStorage(),CLIENT_SESSION_KEY):null;if(!cached){setRestoring(false);return;}
+ void verifyClient(cached.token,cached.expires).then(s=>{if(alive)setSession(s);}).catch(()=>{if(alive){clearSession(tabStorage(),CLIENT_SESSION_KEY);setError("No se pudo restaurar la sesión. / Sign in again.");}}).finally(()=>{if(alive)setRestoring(false);});return()=>{alive=false;};},[]);
+ function logout(){clearSession(tabStorage(),CLIENT_SESSION_KEY);const token=session?.token;setAccount(false);setAccountError("");setSession(null);setProjects([]);setSelected("");if(token)void api("/auth/v1/logout?scope=local",token,{method:"POST"}).catch(()=>{});}
+ useEffect(()=>{if(!session)return;const timer=window.setTimeout(()=>{clearSession(tabStorage(),CLIENT_SESSION_KEY);setSession(null);setAccount(false);setProjects([]);setSelected("");void api("/auth/v1/logout?scope=local",session.token,{method:"POST"}).catch(()=>{});},Math.max(0,session.expires-Date.now()));return()=>window.clearTimeout(timer);},[session]);
  useEffect(()=>{if(!session)return;let alive=true;setBusy(true);setError("");setProjects([]);api<Row[]>("/rest/v1/zc_portal_projects?select=id,title,summary,progress,stage,updated_at&published=eq.true&order=updated_at.desc&limit=50",session.token).then(p=>{if(alive){setProjects(p);setSelected(old=>p.some(x=>x.id===old)?old:p[0]?.id??"");}}).catch(()=>{if(alive)setError("No se pudo consultar el portal / Could not load portal.");}).finally(()=>{if(alive)setBusy(false);});return()=>{alive=false;};},[session,refresh]);
- async function signIn(e:FormEvent<HTMLFormElement>){e.preventDefault();if(lock.current)return;lock.current=true;setBusy(true);setError("");const form=e.currentTarget,f=new FormData(form);let token:string|undefined;try{const a=await api<AuthResponse>("/auth/v1/token?grant_type=password",undefined,{method:"POST",body:JSON.stringify({email:String(f.get("email")),password:String(f.get("password"))})});token=a.access_token;if(!token||!a.user?.id||!a.user.email||!a.user.email_confirmed_at||a.user.is_anonymous===true||!Number.isFinite(a.expires_in)||a.expires_in<=0)throw Error("Invalid session");const membership=await api<Row[]>("/rest/v1/zc_portal_members?select=id&user_id=eq."+encodeURIComponent(a.user.id)+"&active=eq.true&limit=1",token);if(!membership.length)throw Error("Not invited");const staff=await api<Row[]>("/rest/v1/zc_staff?select=user_id&user_id=eq."+encodeURIComponent(a.user.id),token);if(staff.length)throw Error("Use staff portal");form.reset();setNotice("");setAccount(false);setSession({token,expires:Date.now()+Math.min(1200,a.expires_in)*1000,email:a.user.email,userId:a.user.id});}catch{if(token)void api("/auth/v1/logout?scope=local",token,{method:"POST"}).catch(()=>{});setError("Acceso no disponible. Verifica tu cuenta invitada. / Access unavailable. Verify your invited account.");}finally{lock.current=false;setBusy(false);}}
+ async function signIn(e:FormEvent<HTMLFormElement>){e.preventDefault();if(lock.current||restoring)return;lock.current=true;setBusy(true);setError("");const form=e.currentTarget,f=new FormData(form);let token:string|undefined;
+ try{const a=await api<AuthResponse>("/auth/v1/token?grant_type=password",undefined,{method:"POST",body:JSON.stringify({email:String(f.get("email")),password:String(f.get("password"))})});token=a.access_token;if(!token)throw Error("Invalid session");const s=await verifyClient(token,expiryFromAuth(a.expires_in));form.reset();setNotice("");setAccount(false);writeSession(tabStorage(),CLIENT_SESSION_KEY,s);setSession(s);}catch{if(token)void api("/auth/v1/logout?scope=local",token,{method:"POST"}).catch(()=>{});setError("Acceso no disponible. Verifica tu cuenta invitada. / Access unavailable. Verify your invited account.");}finally{lock.current=false;setBusy(false);}}
  async function changePassword(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(!session||passwordLock.current||Date.now()>=session.expires)return;
   const form=e.currentTarget,f=new FormData(form),current=String(f.get("current")??""),next=String(f.get("next")??""),confirm=String(f.get("confirm")??"");
@@ -40,6 +53,7 @@ export default function ClientPortal(){
  const messageAnchor=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(messageJump&&session&&!busy)messageAnchor.current?.scrollIntoView({block:"start"});},[messageJump,selected]);
  const p=projects.find(x=>x.id===selected);
+ if(restoring)return <main className="min-h-screen bg-[#0a0a0d] p-8 text-white"><p role="status">{t("Verificando sesión…","Verifying session…")}</p></main>;
  return <main lang={en?"en":"es"} className="min-h-screen bg-[#0a0a0d] px-4 py-6 text-white"><div className="mx-auto max-w-4xl"><header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5"><div className="flex items-center gap-3"><img src="/branding/zc-logo.png" alt="Zamgel Core" className="h-10 w-auto"/><div className="font-bold">ZAMGEL <span className="text-zam-orange">CORE</span><p className="text-xs text-zinc-400">Client Portal</p></div></div><div className="flex gap-3"><button className="rounded-xl border border-white/15 px-3 py-2" onClick={()=>setEn(x=>!x)}>{en?"ES":"EN"}</button>{session&&<><button disabled={changing} aria-expanded={account} className="rounded-xl border border-white/15 px-3 py-2" onClick={()=>{setAccount(x=>!x);setAccountError("");}}>{t("Mi cuenta","My account")}</button><button disabled={changing} className="rounded-xl border border-white/15 px-3 py-2" onClick={logout}>{t("Salir","Sign out")}</button></>}</div></header>
  <p className="my-4 text-xs font-bold tracking-widest text-zam-orange">{t("PREVIEW PRIVADO · SOLO PRUEBAS","PRIVATE PREVIEW · TEST ONLY")}</p>
  {error&&<p role="alert" className="mb-4 rounded-xl border border-red-900 p-3 text-red-300">{error}</p>}

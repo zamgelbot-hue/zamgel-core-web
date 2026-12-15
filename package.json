@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "tsc --noEmit && npm run test:preview-intake && vite build",
+    "build": "tsc --noEmit && npm run test:preview-intake && npm run test:preview-session && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test:preview-intake": "node --test tests/preview-intake.test.js"
+    "test:preview-intake": "node --test tests/preview-intake.test.js",
+    "test:preview-session": "node --test tests/preview-session.test.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",
