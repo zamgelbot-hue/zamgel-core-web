@@ -14,7 +14,7 @@ const rows: {label:[string,string]; plans:number[]; conditional?:boolean}[] = [
 export function PackageCompare({lang="es"}:{lang?:Language}) {
   const en=lang==="en";
   const [left,setLeft]=useState(0);
-  const [right,setRight]=useState(2);
+  const [right,setRight]=useState(1);
   const selected=[left,right];
   return <section lang={lang} className="mx-auto max-w-7xl rounded-3xl border border-white/10 bg-black/35 p-5 sm:p-8">
     <h2 className="font-heading text-3xl font-bold text-white">{en?"Compare two packages":"Compara dos paquetes"}</h2>
@@ -55,7 +55,7 @@ export function QuoteBuilder({lang="es"}:{lang?:Language}) {
           <label className="block text-sm text-zinc-300">{en?"Describe your project":"Describe tu proyecto"}<textarea className={field} name="details" rows={4} maxLength={1200} required/></label>
           <button type="submit" className="w-full rounded-xl bg-zam-orange px-5 py-4 font-bold text-black">{en?"Prepare request":"Preparar solicitud"}</button>
         </form>
-        {prepared&&<div className="mt-6 rounded-xl border border-zam-orange/30 p-4"><h3 className="font-bold text-white">{en?"Review your request":"Revisa tu solicitud"}</h3><pre className="my-4 whitespace-pre-wrap break-words font-sans text-sm text-zinc-300">{prepared}</pre><div className="flex flex-wrap gap-3"><a href={"mailto:contacto@zamgelcore.com?subject="+encodeURIComponent(en?"Zamgel Core inquiry":"Cotización Zamgel Core")+"&body="+encodeURIComponent(prepared)} className="inline-flex items-center gap-2 rounded-xl bg-zam-orange px-4 py-3 text-sm font-bold text-black">{en?"Open email":"Abrir correo"}<ArrowUpRight size={16}/></a><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(prepared);setFeedback(en?"Copied.":"Copiado.");}catch{setFeedback(en?"Copy manually from the preview.":"Copia manualmente desde la vista previa.");}}} className="rounded-xl border border-white/20 px-4 py-3 text-sm text-white">{en?"Copy request":"Copiar solicitud"}</button></div><p role="status" className="mt-3 text-sm text-zinc-300">{feedback}</p><p className="mt-2 text-xs text-zinc-400">{en?"Not sent yet. Send it from your email app.":"Aún no se ha enviado. Envíala desde tu aplicación de correo."}</p></div>}
+        {prepared&&<div className="mt-6 rounded-xl border border-zam-orange/30 p-4"><h3 className="font-bold text-white">{en?"Review your request":"Revisa tu solicitud"}</h3><pre className="my-4 whitespace-pre-wrap break-words font-sans text-sm text-zinc-300">{prepared}</pre><div className="flex flex-wrap gap-3"><a href={"mailto:contacto@zamgelcore.com?subject="+encodeURIComponent(en?"Zamgel Core inquiry":"Cotización Zamgel Core")+"&body="+encodeURIComponent(prepared)} className="inline-flex items-center gap-2 rounded-xl bg-zam-orange px-4 py-3 text-sm font-bold text-black">{en?"Send via email app":"Enviar por correo"}<ArrowUpRight size={16}/></a><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(prepared);setFeedback(en?"Copied.":"Copiado.");}catch{setFeedback(en?"Copy manually from the preview.":"Copia manualmente desde la vista previa.");}}} className="rounded-xl border border-white/20 px-4 py-3 text-sm text-white">{en?"Copy request":"Copiar solicitud"}</button></div><p role="status" className="mt-3 text-sm text-zinc-300">{feedback}</p><p className="mt-2 text-xs text-zinc-400">{en?"Not sent yet. Send it from your email app.":"Aún no se ha enviado. Envíala desde tu aplicación de correo."}</p></div>}
       </div>
     </div>
   </section>;

@@ -10,7 +10,7 @@ const navLinks = [
   { label: "Tecnologias", href: "/#tecnologias", match: "tecnologias" },
   { label: "Servicios", href: "/#servicios", match: "servicios" },
   { label: "Proyectos", href: "/#proyectos", match: "proyectos" },
-  { label: "Planes", href: "/#planes", match: "planes" },
+  { label: "Planes", href: "/planes", match: "planes" },
   { label: "Nosotros", href: "/#nosotros", match: "nosotros" },
 ];
 
@@ -30,7 +30,7 @@ export function Navbar() {
   return (
     <>
       <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-black/35 backdrop-blur-2xl">
-        <div className="max-w-[90rem] mx-auto px-6 h-24 flex items-center justify-between">
+        <div className="max-w-[90rem] mx-auto px-4 sm:px-6 h-20 md:h-24 flex items-center justify-between gap-3">
           <a
             href="/#inicio"
             className="flex items-center gap-4 cursor-pointer group"
@@ -51,7 +51,7 @@ export function Navbar() {
                 />
               </div>
 
-              <div className="font-heading text-xl lg:text-2xl font-bold tracking-[0.12em] text-white mt-1 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-zam-silver transition-all duration-500">
+              <div className="font-heading text-base sm:text-xl lg:text-2xl font-bold tracking-[0.12em] text-white mt-1 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-zam-silver transition-all duration-500">
                 <span className="text-zam-silver group-hover:text-white transition-colors duration-500">
                   ZAMGEL
                 </span>{" "}
@@ -119,7 +119,7 @@ export function Navbar() {
             </motion.div>
           </div>
 
-          <button
+          <div className="flex items-center gap-3 xl:hidden"><a href="/en" lang="en" className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold text-zam-orange">EN</a><button
             type="button"
             aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={isOpen}
@@ -127,7 +127,7 @@ export function Navbar() {
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X className="w-7 h-7" /> : <Menu className="w-7 h-7" />}
-          </button>
+          </button></div>
         </div>
 
         <AnimatePresence>

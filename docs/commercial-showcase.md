@@ -1,0 +1,3 @@
+# Isolated commercial showcase
+
+Branch based on commercial-evolution, no internal admin, customer auth, test database or public intake endpoint. Six established prices retained. Bilingual grouped plan guide, intended customer, concrete scope, recurring cost notes, comparison and quotation. Quote form prepares email only; no backend data writes. Existing portfolio references retained; Quintero remains demo, no direct URL. No automatic activation, payment or client portal claims. Main production not changed. Preview is for owner presentation and review; external availability depends on Vercel protection. Before public release verify mobile, external links, mailto and terms, approve price/scope and promotion of commercial-only branch.

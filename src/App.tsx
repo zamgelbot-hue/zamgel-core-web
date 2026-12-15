@@ -1,5 +1,6 @@
 // 📍 Ruta del archivo: src/App.tsx
 
+import { lazy, Suspense, useEffect } from "react";
 import { Navbar } from "./components/layout/Navbar";
 import { Hero } from "./components/sections/Hero";
 import { StatsBar } from "./components/sections/StatsBar";
@@ -12,17 +13,18 @@ import { HowWeWork } from "./components/sections/HowWeWork";
 import { BusinessTypes } from "./components/sections/BusinessTypes";
 import { About } from "./components/sections/About";
 import { FinalCTA } from "./components/sections/FinalCTA";
-import { Planes } from "./pages/Planes";
-import { EnglishPage } from "./pages/EnglishPage";
+const Planes = lazy(() => import("./pages/Planes").then(m=>({default:m.Planes})));
+const EnglishPage = lazy(() => import("./pages/EnglishPage").then(m=>({default:m.EnglishPage})));
 import { QuoteBuilder } from "./components/sections/CommercialTools";
 
 export default function App() {
   const path = window.location.pathname;
+  useEffect(()=>{if(path==="/"){const id=window.location.hash.slice(1);if(id)requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView());}},[path]);
 
-  if (path === "/en" || path === "/en/") return <EnglishPage />;
+  if (path === "/en" || path === "/en/") return <Suspense fallback={<p className="p-8 text-white">Loading…</p>}><EnglishPage /></Suspense>;
 
   if (path === "/planes" || path === "/planes/") {
-    return <Planes />;
+    return <Suspense fallback={<p className="p-8 text-white">Cargando…</p>}><Planes /></Suspense>;
   }
 
   return (
@@ -31,11 +33,11 @@ export default function App() {
 
       <main>
         <Hero />
+        <PlansPreview />
+        <Projects />
+        <Services />
         <StatsBar />
         <TechStack />
-        <Services />
-        <Projects />
-        <PlansPreview />
         <HowWeWork />
         <BusinessTypes />
         <About />

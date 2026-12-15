@@ -68,3 +68,5 @@ h6,
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-zam-orange);
 }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
