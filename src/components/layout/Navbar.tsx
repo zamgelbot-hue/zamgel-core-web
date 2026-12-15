@@ -11,7 +11,7 @@ const navLinks = [
   { label: "Servicios", href: "/#servicios", match: "servicios" },
   { label: "Proyectos", href: "/#proyectos", match: "proyectos" },
   { label: "Planes", href: "/planes", match: "planes" },
-  { label: "Nosotros", href: "/#nosotros", match: "nosotros" },
+  { label: "Preguntas", href: "/#faq", match: "faq" },
 ];
 
 function getActiveSection() {

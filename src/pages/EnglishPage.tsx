@@ -1,3 +1,4 @@
+import {CommercialIndustries,CommercialExtras,CommercialProcess,CommercialFAQ,CommercialContact} from "../components/sections/CommercialEngagement";
 import { useEffect, useState } from "react";
 import { Globe, ShoppingCart, LayoutDashboard, Boxes, Workflow, Database, Nfc, PenTool, Settings, Menu, X } from "lucide-react";
 import { KaizenEmblem } from "../components/visual/KaizenEmblem";
@@ -15,7 +16,7 @@ const services = [
   { icon: PenTool, title: "Digital identity", text: "Interface design, branding and a consistent digital experience." },
   { icon: Settings, title: "Maintenance & evolution", text: "Updates and support agreed for your platform as it grows." },
 ];
-const links = [["Services","#services"],["Portfolio","#portfolio"],["Packages","#packages"],["About","#about"],["Contact","#contact"]];
+const links = [["Services","#services"],["Portfolio","#portfolio"],["Packages","#packages"],["FAQ","#faq"],["Contact","#preguntas"]];
 
 export function EnglishPage() {
   const [open, setOpen] = useState(false);
@@ -43,7 +44,7 @@ export function EnglishPage() {
           <h1 className="font-heading text-5xl font-bold leading-tight md:text-7xl">Technology to help <span className="text-zam-orange">your business grow.</span></h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-zinc-300">We create websites, online stores and custom systems to help you showcase services, connect with customers and organize operations. From your first website to a complete platform. Development starts at $199 USD.</p>
           <div className="mt-8 flex flex-wrap gap-4"><a href="#contact" className="rounded-2xl bg-zam-orange px-6 py-4 font-bold text-black">Request a quote</a><a href="#packages" className="rounded-2xl border border-white/20 px-6 py-4 font-bold">Compare packages</a></div></div>
-          <div className="flex min-w-0 justify-center overflow-hidden"><KaizenEmblem/></div>
+          <div className="hidden min-w-0 justify-center overflow-hidden lg:flex"><KaizenEmblem/></div>
         </div>
       </section>
       <section id="services" className="scroll-mt-24 px-6 py-20"><div className="mx-auto max-w-7xl">
@@ -52,9 +53,9 @@ export function EnglishPage() {
       </div></section>
       <section id="packages" className="scroll-mt-24 px-6 py-20"><PlanGuide lang="en" portfolioHref="/en#portfolio"/><div className="mt-8"><PackageCompare lang="en"/></div></section>
       <section id="portfolio" className="scroll-mt-24 border-y border-white/10 px-6 py-20"><div className="mx-auto max-w-7xl"><h2 className="mb-8 font-heading text-4xl font-bold md:text-5xl">Explore our work</h2><PortfolioCatalog lang="en"/></div></section>
-      <section className="border-y border-white/10 px-6 py-20"><div className="mx-auto max-w-7xl"><h2 className="font-heading text-4xl font-bold">Built for different industries</h2><div className="mt-6 flex flex-wrap gap-3">{["Auto shops & tire stores","Construction & installation","Restaurants & food trucks","Retail & local businesses","Salons & barbershops","Academies & courses","Hotels & apartments","Appointment-based businesses"].map(x=><span key={x} className="rounded-xl border border-white/15 px-4 py-3 text-zinc-300">{x}</span>)}</div></div></section>
+      <CommercialIndustries lang="en"/><CommercialProcess lang="en"/><CommercialExtras lang="en"/><CommercialFAQ lang="en"/>
       <section id="about" className="scroll-mt-24 px-6 py-20"><div className="mx-auto max-w-7xl"><h2 className="font-heading text-4xl font-bold">We build technology we use ourselves.</h2><p className="mt-5 max-w-3xl text-lg leading-8 text-zinc-300">Zamgel Core is a technology development studio based in Houston, Texas. Our own Santiel platforms help us apply real experience in digital commerce, order management and connected profiles.</p><div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{["Understand your business","Define the solution","Build and test","Launch and improve"].map((s,i)=><div key={s} className="rounded-2xl border border-white/10 p-5"><p className="text-zam-orange">0{i+1}</p><h3 className="mt-3 font-bold">{s}</h3></div>)}</div></div></section>
-      <QuoteBuilder lang="en"/>
+      <QuoteBuilder lang="en"/><CommercialContact lang="en"/>
     </main>
     <footer className="border-t border-white/10 px-6 py-8 text-sm text-zinc-400"><div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4"><span>ZAMGEL CORE · Houston, Texas</span><a href="/" lang="es" className="text-zam-orange">Español · sitio y términos</a></div></footer>
   </div>;

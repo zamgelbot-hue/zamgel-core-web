@@ -9,10 +9,8 @@ import { Footer } from "./components/layout/Footer";
 import Services from "./components/sections/Services";
 import { Projects } from "./components/sections/Projects";
 import { PlansPreview } from "./components/sections/PlansPreview";
-import { HowWeWork } from "./components/sections/HowWeWork";
-import { BusinessTypes } from "./components/sections/BusinessTypes";
+import {CommercialIndustries,CommercialExtras,CommercialProcess,CommercialFAQ,CommercialContact} from "./components/sections/CommercialEngagement";
 import { About } from "./components/sections/About";
-import { FinalCTA } from "./components/sections/FinalCTA";
 const Planes = lazy(() => import("./pages/Planes").then(m=>({default:m.Planes})));
 const EnglishPage = lazy(() => import("./pages/EnglishPage").then(m=>({default:m.EnglishPage})));
 import { QuoteBuilder } from "./components/sections/CommercialTools";
@@ -38,11 +36,13 @@ export default function App() {
         <Services />
         <StatsBar />
         <TechStack />
-        <HowWeWork />
-        <BusinessTypes />
+        <CommercialIndustries />
+        <CommercialProcess />
+        <CommercialExtras />
+        <CommercialFAQ />
         <About />
         <QuoteBuilder />
-        <FinalCTA />
+        <CommercialContact />
       </main>
 
       <Footer />
