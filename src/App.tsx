@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useEffect } from "react";
 import { Navbar } from "./components/layout/Navbar";
+import { ProjectHighlights } from "./components/sections/ProjectHighlights";
 import { Hero } from "./components/sections/Hero";
 import { StatsBar } from "./components/sections/StatsBar";
 import { TechStack } from "./components/sections/TechStack";
@@ -31,13 +32,14 @@ export default function App() {
 
       <main>
         <Hero />
-        <PlansPreview />
-        <Projects />
         <Services />
-        <StatsBar />
-        <TechStack />
+        <ProjectHighlights />
         <CommercialIndustries />
         <CommercialProcess />
+        <PlansPreview />
+        <Projects />
+        <StatsBar />
+        <TechStack />
         <CommercialExtras />
         <CommercialFAQ />
         <About />
