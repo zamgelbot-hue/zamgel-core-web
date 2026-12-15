@@ -1,0 +1,3 @@
+# V17.4 — Portal notification navigation
+
+The previous View project callback only changed selected project state, causing no visible action for an already-selected project. Both project and conversation notifications now enqueue a one-time navigation request, select the authorized loaded project, and focus/scroll to the corresponding rendered section even on repeated clicks. Pending navigation is cleared when finished, on missing selection, or after logout; waits during loading. Manual selector cancels pending navigation. No new data access or backend changes. Browser QA must verify same-project repeated clicks and another authorized project when available.
