@@ -36,8 +36,8 @@ export function StatsBar() {
     <section className="relative border-y border-white/5 bg-white/[0.02] backdrop-blur-sm overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,122,0,0.05),transparent_70%)] pointer-events-none" />
 
-      <div className="relative z-10 max-w-[90rem] mx-auto px-6 py-10">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+      <div className="relative z-10 max-w-[90rem] mx-auto px-5 py-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {stats.map((stat, i) => {
             const Icon = stat.icon;
 
@@ -56,13 +56,13 @@ export function StatsBar() {
                 <div className="absolute inset-0 rounded-3xl bg-zam-orange/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl" />
 
                 <div className="relative z-10 flex flex-col items-center">
-                  <Icon className="w-5 h-5 text-zam-orange mb-4" />
+                  <Icon className="w-5 h-5 text-zam-orange mb-2" />
 
-                  <div className="font-heading text-2xl md:text-3xl text-white mb-2">
+                  <div className="font-heading text-lg md:text-xl text-white mb-2">
                     {stat.value}
                   </div>
 
-                  <div className="text-sm tracking-[0.12em] uppercase text-zinc-500">
+                  <div className="text-xs tracking-wide uppercase text-zinc-300">
                     {stat.label}
                   </div>
                 </div>

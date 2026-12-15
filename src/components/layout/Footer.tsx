@@ -12,11 +12,11 @@ export function Footer() {
 
   return (
     <>
-      <footer className="relative border-t border-white/5 bg-zam-bg/50 backdrop-blur-xl mt-32 overflow-hidden">
+      <footer className="relative border-t border-white/5 bg-zam-bg/50 backdrop-blur-xl mt-8 overflow-hidden">
         <div className="absolute top-0 left-1/2 h-px w-1/2 -translate-x-1/2 bg-gradient-to-r from-transparent via-zam-orange/30 to-transparent" />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-6 py-14">
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 py-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zam-orange/20 bg-zam-orange/5">
                 <img
@@ -32,7 +32,7 @@ export function Footer() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-8 text-[12px] uppercase tracking-[0.18em]">
+            <div className="flex flex-wrap items-center gap-4 text-[12px] uppercase tracking-[0.18em]">
               <button
                 onClick={() => setLegalModal("privacy")}
                 className="text-zinc-500 transition-colors hover:text-zam-orange"
@@ -67,7 +67,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col gap-5 border-t border-white/5 pt-8 text-xs text-zinc-600 md:flex-row md:items-center md:justify-between">
+          <div className="mt-6 flex flex-col gap-3 border-t border-white/5 pt-4 text-xs text-zinc-600 md:flex-row md:items-center md:justify-between">
             <p>
               © {new Date().getFullYear()} Zamgel Core. Todos los derechos
               reservados.
