@@ -1,0 +1,3 @@
+# V17.2 — Message notifications
+
+Existing notification source_id joins to message IDs through one bounded RLS-protected read per 50-notification page. Verify matching portal_id before showing 160-character plain-text excerpts. No schema changes, no new privileges, no message copies in notification records. Optional lookup failures preserve generic alerts. Open conversation selects the associated project in admin inbox or client portal; available projects remain limited to loaded project list (50). Read status remains an explicit action. No exact message anchoring; opens conversation with existing recent-message pagination. Browser QA pending. Production unchanged.
