@@ -1,6 +1,7 @@
+import {RenewalReminders} from "./RenewalReminders";
 import {useState,useRef,type FormEvent} from "react";
 type Row={id:string;[key:string]:unknown};
-type Props={rows:Row[];projects:Row[];save:(id:string|null,updated:string,payload:Record<string,unknown>)=>Promise<void>};
+type Props={rows:Row[];projects:Row[];read:(path:string)=>Promise<unknown>;scan:()=>Promise<unknown>;save:(id:string|null,updated:string,payload:Record<string,unknown>)=>Promise<void>};
 const kinds={domain:"Dominio",hosting:"Hosting",maintenance:"Mantenimiento",software:"Software / base de datos",other:"Otro"};
 const cycles={monthly:"Mensual",annual:"Anual",biennial:"Cada dos años",one_time:"Pago único",custom:"Personalizado"};
 const statuses={active:"Activo",paused:"En pausa",cancelled:"Cancelado"};
@@ -11,7 +12,7 @@ const field="mt-1 w-full rounded-xl border border-white/15 bg-black/40 p-3 text-
 const btn="rounded-xl border border-white/15 px-4 py-3 text-sm hover:border-zam-orange disabled:opacity-50";
 function cents(v:string,optional=false){if(optional&&!v)return null;if(!/^\d+(\.\d{1,2})?$/.test(v))throw Error("Importe inválido");const n=Math.round(Number(v)*100);if(!Number.isSafeInteger(n)||n<0||n>100000000)throw Error("Importe fuera de rango");return n;}
 function days(r:Row){if(!r.renews_on||r.status!=="active")return null;const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const get=(k:string)=>parts.find(p=>p.type===k)?.value;return Math.round((Date.parse(s(r,"renews_on")+"T00:00:00Z")-Date.parse(get("year")+"-"+get("month")+"-"+get("day")+"T00:00:00Z"))/86400000);}
-export function RenewalRegistry({rows,projects,save}:Props){
+export function RenewalRegistry({rows,projects,save,read,scan}:Props){
  const [edit,setEdit]=useState<Row|null|undefined>(undefined),[query,setQuery]=useState(""),[filter,setFilter]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[draft,setDraft]=useState("");
  const lock=useRef(false),newId=useRef("");
  const r=edit??null;
@@ -23,8 +24,8 @@ export function RenewalRegistry({rows,projects,save}:Props){
  const select=(key:string,title:string,options:Record<string,string>,initial:string)=><label className="text-sm">{title}<select name={key} defaultValue={s(r,key)||initial} className={field}>{Object.entries(options).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>;
  return <section className="space-y-4">
  <div className="flex flex-wrap justify-between gap-3"><div><h2 className="text-xl font-bold">Dominios, hosting y renovaciones</h2><p className="text-sm text-zinc-400">Modo prueba · hasta 50 registros recientes</p></div><button disabled={edit!==undefined||busy} onClick={()=>open(null)} className="rounded-xl bg-zam-orange px-4 py-3 font-bold text-black disabled:opacity-50">Nuevo servicio</button></div>
- <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[["Vencidos","late"],["7 días","7"],["30 días","30"],["60 días","60"]].map(([l,k])=><button key={k} aria-pressed={filter===k} className={btn+" bg-[#15151b] text-left"} onClick={()=>setFilter(filter===k?"":k)}><span className="block text-xs text-zinc-400">{l}</span><strong className="text-xl">{rows.filter(x=>{const d=days(x);return d!==null&&(k==="late"?d<0:d>=0&&d<=Number(k));}).length}</strong></button>)}</div>
- <p className="text-xs text-zinc-400">Los avisos se calculan al consultar; todavía no hay envíos automáticos. Los rangos se superponen.</p>
+ <RenewalReminders rows={rows} read={read} scan={scan}/><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[["Vencidos","late"],["7 días","7"],["30 días","30"],["60 días","60"]].map(([l,k])=><button key={k} aria-pressed={filter===k} className={btn+" bg-[#15151b] text-left"} onClick={()=>setFilter(filter===k?"":k)}><span className="block text-xs text-zinc-400">{l}</span><strong className="text-xl">{rows.filter(x=>{const d=days(x);return d!==null&&(k==="late"?d<0:d>=0&&d<=Number(k));}).length}</strong></button>)}</div>
+ <p className="text-xs text-zinc-400">Los filtros siguientes corresponden a los registros cargados. Los rangos se superponen. No hay envíos externos automáticos.</p>
  {edit!==undefined&&<form onSubmit={submit} className="rounded-xl border border-zam-orange/30 bg-[#15151b] p-4"><h3 className="mb-4 font-bold">{r?"Editar servicio":"Nuevo servicio de prueba"}</h3><fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
  <label className="text-sm">Nombre *<input name="title" required maxLength={200} defaultValue={s(r,"title")} className={field}/></label>{select("kind","Tipo",kinds,"domain")}
  <label className="text-sm">Proveedor<input name="provider" maxLength={160} defaultValue={s(r,"provider")} className={field}/></label>
