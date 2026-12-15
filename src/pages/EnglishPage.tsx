@@ -1,8 +1,9 @@
+import {BusinessTransformation} from "../components/sections/BusinessTransformation";
 import {ProjectHighlights} from "../components/sections/ProjectHighlights";
 import {CommercialIndustries,CommercialExtras,CommercialProcess,CommercialFAQ,CommercialContact} from "../components/sections/CommercialEngagement";
 import { useEffect, useState } from "react";
 import { Globe, ShoppingCart, LayoutDashboard, Boxes, Workflow, Database, Nfc, PenTool, Settings, Menu, X } from "lucide-react";
-import { KaizenEmblem } from "../components/visual/KaizenEmblem";
+import { NexorEmblem } from "../components/visual/NexorEmblem";
 import { PortfolioCatalog, PlanGuide } from "../components/sections/CommercialCatalog";
 import { PackageCompare, QuoteBuilder } from "../components/sections/CommercialTools";
 
@@ -42,17 +43,18 @@ export function EnglishPage() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_50%,rgba(255,122,0,0.20),transparent_45%)]"/>
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2">
           <div><p className="mb-5 text-xs font-bold tracking-[0.18em] text-zam-orange">TECHNOLOGY DEVELOPMENT · HOUSTON, TX</p>
-          <h1 className="font-heading text-5xl font-bold leading-tight md:text-7xl">Technology to help <span className="text-zam-orange">your business grow.</span></h1>
+          <h1 className="font-heading text-5xl font-bold leading-tight md:text-7xl">Your business deserves <span className="text-zam-orange">to be found.</span></h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-zinc-300">We create websites, online stores and custom systems to help you showcase services, connect with customers and organize operations. From your first website to a complete platform.</p>
-          <div className="mt-8 flex flex-wrap gap-4"><a href="#services" className="rounded-2xl bg-zam-orange px-6 py-4 font-bold text-black">Explore our services</a><a href="#ejemplos" className="rounded-2xl border border-white/20 px-6 py-4 font-bold">See examples</a></div></div>
-          <div className="hidden min-w-0 justify-center overflow-hidden lg:flex"><KaizenEmblem/></div>
+          <div className="mt-8 flex flex-wrap gap-4"><a href="#soluciones" className="rounded-2xl bg-zam-orange px-6 py-4 font-bold text-black">See how we can help</a><a href="#ejemplos" className="rounded-2xl border border-white/20 px-6 py-4 font-bold">See examples</a></div></div>
+          <div className="mx-auto flex w-full min-w-0 max-w-[480px] justify-center"><NexorEmblem/></div>
         </div>
       </section>
+      <BusinessTransformation lang="en"/><ProjectHighlights lang="en"/>
       <section id="services" className="scroll-mt-24 px-6 py-20"><div className="mx-auto max-w-7xl">
         <h2 className="font-heading text-4xl font-bold md:text-5xl">Solutions for your business</h2><p className="mt-4 max-w-3xl text-zinc-300">We define the scope, features and integrations together, whether you need a first website or an operational system.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{services.map(s=><article key={s.title} className="rounded-3xl border border-white/10 bg-white/[0.025] p-6"><s.icon aria-hidden="true" className="mb-4 h-8 w-8 text-zam-orange"/><h3 className="text-xl font-bold">{s.title}</h3><p className="mt-3 leading-7 text-zinc-300">{s.text}</p></article>)}</div>
       </div></section>
-      <ProjectHighlights lang="en"/><CommercialIndustries lang="en"/><CommercialProcess lang="en"/>
+      <CommercialIndustries lang="en"/><CommercialProcess lang="en"/>
       <section id="packages" className="scroll-mt-24 px-6 py-20"><PlanGuide lang="en" portfolioHref="/en#portfolio"/><div className="mt-8"><PackageCompare lang="en"/></div></section>
       <section id="portfolio" className="scroll-mt-24 border-y border-white/10 px-6 py-20"><div className="mx-auto max-w-7xl"><h2 className="mb-8 font-heading text-4xl font-bold md:text-5xl">Explore our work</h2><PortfolioCatalog lang="en"/></div></section>
       <CommercialExtras lang="en"/><CommercialFAQ lang="en"/>
