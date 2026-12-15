@@ -50,9 +50,9 @@ export function EnglishPage() {
         </div>
       </section>
       <BusinessTransformation lang="en"/><ProjectHighlights lang="en"/>
-      <section id="services" className="scroll-mt-24 px-6 py-20"><div className="mx-auto max-w-7xl">
-        <h2 className="font-heading text-4xl font-bold md:text-5xl">Solutions for your business</h2><p className="mt-4 max-w-3xl text-zinc-300">We define the scope, features and integrations together, whether you need a first website or an operational system.</p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{services.map(s=><article key={s.title} className="rounded-3xl border border-white/10 bg-white/[0.025] p-6"><s.icon aria-hidden="true" className="mb-4 h-8 w-8 text-zam-orange"/><h3 className="text-xl font-bold">{s.title}</h3><p className="mt-3 leading-7 text-zinc-300">{s.text}</p></article>)}</div>
+      <section id="services" className="scroll-mt-24 px-5 py-9 md:py-16"><div className="mx-auto max-w-7xl">
+        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-semibold">Solutions for your business</h2><p className="mt-4 max-w-3xl text-zinc-300">We define the scope, features and integrations together, whether you need a first website or an operational system.</p>
+        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">{services.map(s=><article key={s.title} className="min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:p-5"><s.icon aria-hidden="true" className="mb-3 h-5 w-5 text-zam-orange"/><h3 className="font-sans text-sm sm:text-base font-semibold leading-snug">{s.title}</h3><p className="mt-2 text-xs sm:text-sm leading-5 text-zinc-300">{s.text}</p></article>)}</div>
       </div></section>
       <CommercialIndustries lang="en"/><CommercialProcess lang="en"/>
       <section id="packages" className="scroll-mt-24 px-6 py-20"><PlanGuide lang="en" portfolioHref="/en#portfolio"/><div className="mt-8"><PackageCompare lang="en"/></div></section>
