@@ -1,0 +1,11 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {parseTrialAdmin,validTrialExceptionUsage} from "../src/core/trial-admin-contract.mjs";
+const offer="test-offer",now="2026-12-16T20:00:00Z",end="2026-12-23T20:00:00Z";
+const base={offer_id:offer,offer_status:"trial",valid_until:end,updated_at:now,server_now:now,can_extend:true,can_restart:false,exception_used:false,history:[]};
+const parse=r=>parseTrialAdmin([r],offer);
+test("current trial can be extended only from confirmed server state",()=>{assert.equal(parse(base).can_extend,true);assert.equal(parse({...base,offer_id:"another"}),null);assert.equal(parse({...base,valid_until:now}),null);});
+test("expired trial can restart but suspension cannot",()=>{const r={...base,valid_until:now,can_extend:false,can_restart:true};assert.equal(parse(r).can_restart,true);assert.equal(parse({...r,offer_status:"suspended"}),null);assert.equal(parse({...r,valid_until:end}),null);});
+test("invalid or contradictory permissions fail closed",()=>{for(const change of [{can_restart:true},{exception_used:true},{can_extend:"true"},{server_now:"bad"}])assert.equal(parse({...base,...change}),null);assert.equal(parseTrialAdmin([],offer),null);assert.equal(parseTrialAdmin([base,base],offer),null);});
+test("consumed exception carries one immutable audit summary",()=>{const h={id:"event",action:"extend",days:7,reason:"Demo approved",actor:"Owner",actor_id:"staff",created_at:now,previous_until:end,new_until:"2026-12-30T20:00:00Z"};const r={...base,can_extend:false,exception_used:true,history:[h]};assert.equal(parse(r).exception_used,true);assert.equal(parse({...r,history:[]}),null);assert.equal(parse({...r,history:[{...h,days:30}]}),null);});
+test("client exception projection cannot claim unused but active",()=>{const r={trial_used:true,trial_exception_used:true,trial_exception_active:true,trial_exception_kind:"restart",trial_exception_days:15};assert.equal(validTrialExceptionUsage(r),true);assert.equal(validTrialExceptionUsage({...r,trial_used:false}),false);assert.equal(validTrialExceptionUsage({...r,trial_exception_days:30}),false);assert.equal(validTrialExceptionUsage({...r,trial_exception_used:false}),false);assert.equal(validTrialExceptionUsage({trial_exception_used:false,trial_exception_active:false,trial_exception_kind:null,trial_exception_days:null}),true);});
