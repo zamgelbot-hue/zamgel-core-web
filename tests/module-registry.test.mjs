@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {moduleStatus,isAuthorized,MODULE_REGISTRY} from '../src/core/module-registry.mjs';
+const D=86400000, now=100*D;
+const grant=(moduleKey='catalog',extra={})=>({projectId:'demo-a',moduleKey,state:'active',startsAt:now-D,endsAt:null,...extra});
+test('registry matches existing framework keys',()=>assert.deepEqual(MODULE_REGISTRY.map(m=>m.key),['catalog','inventory','inquiryDraft']));
+test('available and unknown modules deny access',()=>{assert.equal(moduleStatus('demo-a','catalog',[],now),'available');assert.equal(isAuthorized('demo-a','unknown',[],now),false)});
+test('active authorization and dependency',()=>{assert.equal(isAuthorized('demo-a','inventory',[grant('inventory')],now),false);assert.equal(isAuthorized('demo-a','inventory',[grant('inventory'),grant()],now),true)});
+test('cross-project isolation',()=>assert.equal(isAuthorized('demo-b','catalog',[grant()],now),false));
+test('duplicate grants fail closed',()=>assert.equal(isAuthorized('demo-a','catalog',[grant(),grant()],now),false));
+test('suspension denies dependent access',()=>assert.equal(isAuthorized('demo-a','inventory',[grant('inventory'),grant('catalog',{state:'suspended'})],now),false));
+test('trial, warning and exact expiry',()=>{const g=grant('catalog',{state:'trial',startsAt:now,endsAt:now+30*D});assert.equal(moduleStatus('demo-a','catalog',[g],now),'trial');assert.equal(moduleStatus('demo-a','catalog',[g],now+23*D),'expiring');assert.equal(isAuthorized('demo-a','catalog',[g],now+30*D),false)});
+test('invalid and unlimited trials deny',()=>{for(const endsAt of [null,now+31*D,NaN])assert.equal(isAuthorized('demo-a','catalog',[grant('catalog',{state:'trial',startsAt:now,endsAt})],now),false)});
+test('future grants deny',()=>assert.equal(isAuthorized('demo-a','catalog',[grant('catalog',{startsAt:now+D})],now),false));
+test('malformed inputs deny',()=>{assert.equal(isAuthorized('demo-a','catalog',null,now),false);assert.equal(isAuthorized('demo-a','catalog',[grant()],NaN),false)});
