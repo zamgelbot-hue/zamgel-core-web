@@ -3,7 +3,14 @@ do $qa$
 declare v_portal uuid; v_user uuid; v_row record; v_count integer; v_starts timestamptz;
 begin
  select p.id,m.user_id into strict v_portal,v_user from public.zc_portal_projects p join public.zc_portal_members m on p.id=m.portal_id where p.is_test and p.published and m.active and not exists(select 1 from public.zc_staff st where st.user_id=m.user_id and st.active) limit 1;
- if exists(select 1 from public.zc_module_offers where portal_id=v_portal and module_key='catalog') then raise exception 'QA catalog already exists'; end if;
+ -- Clone a fresh test portal in this rollback transaction; never replace the linked lab.
+ insert into public.zc_projects(contact_id,title,description,is_test)
+ select pr.contact_id,'QA bridge isolated project','Rollback QA fixture',true from public.zc_projects pr join public.zc_portal_projects pp on pp.project_id=pr.id where pp.id=v_portal and pr.is_test
+ returning id into v_portal;
+ insert into public.zc_portal_projects(project_id,title,summary,published,is_test) values(v_portal,'QA bridge isolated portal','Rollback QA fixture',true,true) returning id into v_portal;
+ insert into public.zc_portal_members(portal_id,user_id,active) values(v_portal,v_user,true);
+ insert into public.zc_module_offers(portal_id,module_key,title,description,billing,price_cents,setup_cents,visible,status,is_test) values(v_portal,'inventory','QA suspended','Rollback fixture','monthly',1000,0,true,'suspended',true);
+
  insert into public.zc_module_offers(portal_id,module_key,title,description,billing,price_cents,setup_cents,visible,status,is_test) values(v_portal,'catalog','QA sandbox','Rollback only','monthly',1000,0,true,'available',true);
  perform set_config('request.jwt.claim.sub',v_user::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',v_user,'role','authenticated')::text,true);
