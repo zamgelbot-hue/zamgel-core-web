@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {resolvePortalModules as resolve} from '../src/core/module-portal-adapter.mjs';
+const id='12345678-1234-1234-1234-123456789abc', other='12345678-1234-1234-1234-123456789abd', now=Date.parse('2026-12-16T00:00:00Z');
+const row=(module_key='catalog',extra={})=>({portal_id:id,module_key,status:'active',effective_status:'active',billing:'monthly',valid_until:'2027-01-01T00:00:00Z',visible:true,is_test:true,test_entitled:true,...extra});
+test('maps snake case and dependencies',()=>assert.equal(resolve(id,[row(),row('inquiry_draft')],now).inquiryDraft,true));
+test('no catalog denies inventory',()=>assert.equal(resolve(id,[row('inventory')],now).inventory,false));
+test('different portal denied',()=>assert.equal(resolve(other,[row()],now).catalog,false));
+test('duplicates denied',()=>assert.equal(resolve(id,[row(),row()],now).catalog,false));
+test('expiry is checked independently of view',()=>assert.equal(resolve(id,[row('catalog',{valid_until:new Date(now).toISOString()})],now).catalog,false));
+test('hidden, suspended and non-test denied',()=>{for(const extra of [{visible:false},{status:'suspended'},{is_test:false},{test_entitled:false}])assert.equal(resolve(id,[row('catalog',extra)],now).catalog,false)});
+test('only included or one-time active may be perpetual',()=>{assert.equal(resolve(id,[row('catalog',{valid_until:null})],now).catalog,false);assert.equal(resolve(id,[row('catalog',{valid_until:null,billing:'included'})],now).catalog,true)});
