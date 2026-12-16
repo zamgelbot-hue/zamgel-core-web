@@ -1,0 +1,7 @@
+# ZC Bridge Control — pilot operations
+
+Owner/admin only, test portals only. Staff can view credential status and expiration, portal publication, last accepted-query minute bucket (not uptime or exact last contact), and the 20 latest revocations. Credentials/digests are never returned. Revocation requires the exact issued_at revision, reason and operation UUID; same-actor identical retries are safe. Audit and revocation occur in one transaction. No automatic billing or production mutation.
+
+Revocation blocks future valid Core capability calls. Previously issued short-lived leases/proofs may still finish. It does not revoke the independent Framework proof key: in the event of suspected compromise, disable the Framework link and rotate **both** independently stored secrets before reconnecting. Rotation and provisioning still require the administrator's server-side procedure; never paste credentials into the web UI or commit them. An eligible credential alone does not prove that the Framework deployment is healthy or connected.
+
+Migration: bridge-control-pilot.sql. The rollback-only QA uses a fresh test portal, never the connected pilot. The frontend requires the migration; if unavailable it fails closed. Verify staff role, client denial, stale generation denial, retry, audit, and capability denial after revoke; schedule deployment and authenticated browser walkthrough separately.
