@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {issueBridgeCredential as issue,verifyBridgeCredential as verify,parseBridgeAuthorization as parse} from '../src/core/bridge-credentials.mjs';
+const id='12345678-1234-1234-1234-123456789abc',other='12345678-1234-1234-1234-123456789abd';
+test('issued credentials authenticate and store only digest',()=>{const c=issue(id);assert.equal(verify('Bearer '+c.token,c.record).portalId,id);assert.notEqual(c.record.secretDigest,parse('Bearer '+c.token).secret);assert.notEqual(issue(id).token,c.token)});
+test('wrong secret and different portal denied',()=>{const c=issue(id);assert.equal(verify('Bearer '+issue(id).token,c.record),null);assert.equal(verify('Bearer '+c.token,{...c.record,portalId:other}),null)});
+test('revoked and production credentials denied',()=>{const c=issue(id);for(const x of [{revoked:true},{isTest:false}])assert.equal(verify('Bearer '+c.token,{...c.record,...x}),null)});
+test('exact expiration denied',()=>{const c=issue(id);assert.ok(verify('Bearer '+c.token,{...c.record,expiresAt:100},99));assert.equal(verify('Bearer '+c.token,{...c.record,expiresAt:100},100),null)});
+test('malformed authorization denied',()=>{for(const h of [null,[], 'Bearer x','x'.repeat(200)])assert.equal(parse(h),null);assert.throws(()=>issue('bad'))});
+test('missing and corrupted record denied',()=>{const c=issue(id);assert.equal(verify('Bearer '+c.token,null),null);assert.equal(verify('Bearer '+c.token,{...c.record,secretDigest:'x'}),null)});
