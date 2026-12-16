@@ -2,15 +2,15 @@ import {Timeline,Worklog,TimelineFields,todayChicago} from "./ProjectTimeline";
 import { ReviewPanel } from "./ReviewPanel";
 import {useState,useEffect,useRef,type FormEvent} from "react";
 type Row={id:string;[key:string]:unknown};
-type Props={token:string;rows:Row[];projects:Row[];read:(path:string)=>Promise<unknown>;write:(path:string,payload:Record<string,unknown>,method:"POST"|"PATCH")=>Promise<unknown>};
+type Props={initialPortal?:string;token:string;rows:Row[];projects:Row[];read:(path:string)=>Promise<unknown>;write:(path:string,payload:Record<string,unknown>,method:"POST"|"PATCH")=>Promise<unknown>};
 const field="mt-1 w-full rounded-xl border border-white/15 bg-black/40 p-3 text-white";
 const btn="rounded-xl border border-white/15 px-4 py-3 text-sm hover:border-zam-orange disabled:opacity-50";
 const primary="rounded-xl bg-zam-orange px-4 py-3 font-bold text-black disabled:opacity-50";
 const stages={planning:"Planeación",design:"Diseño",development:"Desarrollo",review:"Revisión",delivered:"Entregado"};
 const s=(r:Row|undefined,k:string)=>String(r?.[k]??"");
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function ProjectStudio({token,rows,projects,read,write}:Props){
- const [items,setItems]=useState(rows),[selected,setSelected]=useState(""),[updates,setUpdates]=useState<Row[]>([]),[members,setMembers]=useState<Row[]>([]),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+export function ProjectStudio({token,rows,projects,read,write,initialPortal=""}:Props){
+ const [items,setItems]=useState(rows),[selected,setSelected]=useState(initialPortal),[updates,setUpdates]=useState<Row[]>([]),[members,setMembers]=useState<Row[]>([]),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const locked=useRef(false),readRef=useRef(read);readRef.current=read;
  const item=items.find(x=>x.id===selected);
  useEffect(()=>{let alive=true;setUpdates([]);setMembers([]);if(!selected){setLoading(false);return;}setLoading(true);Promise.all([readRef.current("/rest/v1/zc_portal_updates?select=*&portal_id=eq."+encodeURIComponent(selected)+"&order=work_date.desc,created_at.desc,id.desc&limit=100"),readRef.current("/rest/v1/zc_portal_members?select=*&portal_id=eq."+encodeURIComponent(selected)+"&limit=100")]).then(([u,m])=>{if(alive){setUpdates(u as Row[]);setMembers(m as Row[]);}}).catch(()=>{if(alive)setError("No se pudieron consultar los detalles.");}).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false;};},[selected]);

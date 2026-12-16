@@ -23,8 +23,8 @@ function useModuleData(portalId:string,read:Api["read"]){
  void load().catch(()=>{if(alive)setError("No se pudo consultar / Unable to load.");}).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false;};},[portalId,revision]);
  return {offers,requests,loading,error,reload:()=>setRevision(n=>n+1)};
 }
-export function ModuleCenter({portals,read,write}:Api&{portals:Row[]}){
- const [portal,setPortal]=useState(""),[editor,setEditor]=useState<Row|null|undefined>(undefined),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+export function ModuleCenter({portals,read,write,initialPortal=""}:Api&{portals:Row[];initialPortal?:string}){
+ const [portal,setPortal]=useState(initialPortal),[editor,setEditor]=useState<Row|null|undefined>(undefined),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const lock=useRef(false),idRef=useRef("");
  const d=useModuleData(portal,read),r=editor??null;
  const open=(row:Row|null)=>{idRef.current=crypto.randomUUID();setEditor(row);setError("");setNotice("");};

@@ -1,13 +1,15 @@
 import {useEffect,useRef,useState,type FormEvent} from "react";
+import {memberName} from "./previewPresentation.js";
 type Row={id:string;[key:string]:unknown};
 type Api={read:(path:string)=>Promise<unknown>;write:(payload:Record<string,unknown>)=>Promise<unknown>};
 const button="rounded-xl border border-white/15 px-3 py-2 text-sm hover:border-zam-orange disabled:opacity-50";
 const field="mt-2 w-full rounded-xl border border-white/15 bg-black/40 p-3 text-white";
 const str=(r:Row,k:string)=>String(r[k]??"");
-const select="id,portal_id,sender_role,body,created_at";
+const select="id,portal_id,sender_id,sender_role,body,created_at";
 const limit=50;
-export function ProjectMessages({portalId,admin=false,canSend=true,en=false,read,write}:Api&{portalId:string;admin?:boolean;canSend?:boolean;en?:boolean}){
+export function ProjectMessages({portalId,admin=false,canSend=true,en=false,viewerId,read,write}:Api&{portalId:string;admin?:boolean;canSend?:boolean;en?:boolean;viewerId?:string}){
  const [messages,setMessages]=useState<Row[]>([]),[draft,setDraft]=useState(""),[loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[more,setMore]=useState(false),[error,setError]=useState(""),[ready,setReady]=useState(false);
+ const [identities,setIdentities]=useState<Row[]>([]);
  const reader=useRef(read);reader.current=read;
  const mounted=useRef(false),lock=useRef(false),retry=useRef<{id:string;body:string}|null>(null),sequence=useRef(0);
  const t=(es:string,english:string)=>en?english:es;
@@ -19,6 +21,8 @@ export function ProjectMessages({portalId,admin=false,canSend=true,en=false,read
    if(!Array.isArray(r))throw Error("Invalid response");
    if(!mounted.current||seq!==sequence.current)return;
    const next=r.slice(0,limit).reverse();
+   if(admin){try{const people=await reader.current("/rest/v1/rpc/zc_portal_member_directory?p_portal="+encodeURIComponent(portalId));if(mounted.current&&seq===sequence.current)setIdentities(Array.isArray(people)?people:[]);}catch{if(mounted.current&&seq===sequence.current)setIdentities([]);}}
+   if(!mounted.current||seq!==sequence.current)return;
    setMessages(old=>older?[...next.filter(x=>!old.some(y=>y.id===x.id)),...old]:next);setMore(r.length>limit);setReady(true);
   }catch{if(mounted.current&&seq===sequence.current){setError("read");setReady(false);setMessages([]);setMore(false);}}
   finally{if(mounted.current&&seq===sequence.current)setLoading(false);}
@@ -44,7 +48,7 @@ export function ProjectMessages({portalId,admin=false,canSend=true,en=false,read
  {loading&&<p role="status" className="text-xs text-zinc-400">{t("Consultando…","Loading…")}</p>}
  {more&&<button type="button" disabled={loading||saving} className={button} onClick={()=>void load(messages[0])}>{t("Ver mensajes anteriores","Load older messages")}</button>}
  <div role="log" aria-label={t("Historial de mensajes","Message history")} className="max-h-[55vh] overflow-y-auto space-y-3">
- {messages.map(m=>{const own=m.sender_role===(admin?"team":"client");return <article key={m.id} className={"max-w-[92%] rounded-xl border p-3 "+(own?"ml-auto bg-orange-950/30 border-zam-orange/30":"mr-auto bg-black/30 border-white/10")}><div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-xs text-zam-orange">{m.sender_role==="team"?"Zamgel Core":t("Cliente","Client")}</strong><time className="text-xs text-zinc-400" dateTime={str(m,"created_at")}>{new Date(str(m,"created_at")).toLocaleString(en?"en-US":"es-US")}</time></div><p className="mt-2 whitespace-pre-wrap break-words text-sm">{str(m,"body")}</p></article>;})}
+ {messages.map(m=>{const own=admin?m.sender_role==="team":!!viewerId&&m.sender_id===viewerId;return <article key={m.id} className={"max-w-[92%] rounded-xl border p-3 "+(own?"ml-auto bg-orange-950/30 border-zam-orange/30":"mr-auto bg-black/30 border-white/10")}><div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-xs text-zam-orange">{m.sender_role==="team"?"Zamgel Core":admin?(memberName(identities,String(m.sender_id))||t("Cliente","Client")):own?t("Tú","You"):t("Otro participante","Other participant")}</strong><time className="text-xs text-zinc-400" dateTime={str(m,"created_at")}>{new Date(str(m,"created_at")).toLocaleString(en?"en-US":"es-US")}</time></div><p className="mt-2 whitespace-pre-wrap break-words text-sm">{str(m,"body")}</p></article>;})}
  {!messages.length&&ready&&!loading&&<p className="py-4 text-center text-sm text-zinc-400">{t("Todavía no hay mensajes.","No messages yet.")}</p>}</div>
  {canSend?<form onSubmit={submit} className="space-y-2"><label className="block text-sm">{t("Escribir mensaje","Write a message")}<textarea value={draft} onChange={e=>setDraft(e.target.value)} disabled={saving} required maxLength={3000} rows={3} className={field}/></label><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-zinc-400">{draft.length}/3000 · {t("No compartas contraseñas.","Do not share passwords.")}</p><button disabled={!ready||loading||saving||!draft.trim()} className="rounded-xl bg-zam-orange px-4 py-3 text-sm font-bold text-black disabled:opacity-50">{saving?t("Enviando…","Sending…"):t("Enviar mensaje de prueba","Send test message")}</button></div></form>:<p className="text-sm text-zinc-400">{t("Publica el proyecto para habilitar los mensajes.","Publish the project to enable messages.")}</p>}
  </section>;
