@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBridgeRepository as create} from '../src/core/bridge-repository.mjs';
+const id='12345678-1234-1234-1234-123456789abc', now=Date.parse('2026-12-16T00:00:00Z');
+function fixture(data=[],status=200){const calls=[];const repository=create({url:'https://example.supabase.co',serviceKey:'test-placeholder',fetchImpl:async(url,options)=>{calls.push({url,options});return new Response(status===204?null:JSON.stringify(data),{status})}});return {repository,calls}}
+test('credential read is scoped and maps expiry',async()=>{const {repository:r,calls}=fixture([{portal_id:id,secret_digest:'a'.repeat(64),revoked:false,is_test:true,expires_at:new Date(now).toISOString()}]);assert.equal((await r.findCredential(id)).expiresAt,now);assert.equal(calls[0].url.searchParams.get('portal_id'),'eq.'+id);assert.equal(calls[0].options.redirect,'error')});
+test('module read is scoped and excludes commercial fields',async()=>{const {repository:r,calls}=fixture();await r.findModuleRows(id);assert.equal(calls[0].url.searchParams.get('portal_id'),'eq.'+id);assert.ok(!calls[0].url.searchParams.get('select').includes('price'))});
+test('malformed identifier rejected before network',async()=>{const {repository:r,calls}=fixture();await assert.rejects(r.findPortal('bad'));assert.equal(calls.length,0)});
+test('database errors reject',async()=>{const {repository:r}=fixture([],503);await assert.rejects(r.findCredential(id),/unavailable/)});
+test('duplicate database rows reject',async()=>{const {repository:r}=fixture([{},{}]);await assert.rejects(r.findCredential(id))});
+test('rotation upserts only digest and lifecycle fields',async()=>{const {repository:r,calls}=fixture([],204);await r.replaceCredential({portalId:id,secretDigest:'a'.repeat(64),isTest:true,revoked:false,issuedAt:now,expiresAt:now+86400000});const body=JSON.parse(calls[0].options.body);assert.equal(body.secret_digest,'a'.repeat(64));assert.equal(body.portal_id,id);assert.ok(!Object.hasOwn(body,'token'));assert.equal(calls[0].url.searchParams.get('on_conflict'),'portal_id')});
+test('revocation uses scoped patch',async()=>{const {repository:r,calls}=fixture([],204);await r.revokeCredential(id);assert.equal(calls[0].options.method,'PATCH');assert.equal(calls[0].url.searchParams.get('portal_id'),'eq.'+id);assert.deepEqual(JSON.parse(calls[0].options.body),{revoked:true})});
