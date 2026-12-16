@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {handleBridgeHttp as handle} from '../src/core/bridge-http.mjs';
+import {issueBridgeCredential} from '../src/core/bridge-credentials.mjs';
+const id='12345678-1234-1234-1234-123456789abc';
+const c=issueBridgeCredential(id);
+const req={method:'GET',headers:{authorization:'Bearer '+c.token}};
+const env={VERCEL_ENV:'preview',ZC_BRIDGE_ENABLED:'true',ZC_BRIDGE_RATE_LIMIT_READY:'true'};
+const repositoryFactory=()=>({findCredential:async()=>c.record,findPortal:async()=>({id,is_test:true,published:true}),findModuleRows:async()=>[]});
+const blocked=()=>{throw Error('must not access database')};
+test('production and missing environment disabled',async()=>{for(const e of ['production','development',undefined])assert.equal((await handle(req,{env:{...env,VERCEL_ENV:e},repositoryFactory:blocked})).status,404)});
+test('explicit enable required',async()=>assert.equal((await handle(req,{env:{...env,ZC_BRIDGE_ENABLED:'false'},repositoryFactory:blocked})).status,404));
+test('rate limit readiness required',async()=>assert.equal((await handle(req,{env:{...env,ZC_BRIDGE_RATE_LIMIT_READY:'false'},repositoryFactory:blocked})).status,503));
+test('only GET permitted',async()=>{const r=await handle({...req,method:'POST'},{env,repositoryFactory:blocked});assert.equal(r.status,405);assert.equal(r.headers.Allow,'GET')});
+test('missing authorization rejected',async()=>assert.equal((await handle({method:'GET',headers:{}},{env,repositoryFactory:blocked})).status,401));
+test('valid request returns private no-store permissions',async()=>{const r=await handle(req,{env,repositoryFactory});assert.equal(r.status,200);assert.equal(r.body.portalId,id);assert.equal(r.body.modules.catalog,false);assert.equal(r.headers['Cache-Control'],'private, no-store');assert.equal(r.headers['X-Content-Type-Options'],'nosniff')});
+test('configuration errors conceal internals',async()=>{const r=await handle(req,{env,repositoryFactory:blocked});assert.equal(r.status,503);assert.deepEqual(r.body,{error:'unavailable'})});
