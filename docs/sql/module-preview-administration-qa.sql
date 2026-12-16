@@ -6,7 +6,13 @@ begin
  select pp.id,m.user_id into strict p,u from public.zc_portal_projects pp join public.zc_portal_members m on m.portal_id=pp.id
  where pp.is_test and pp.published and m.active and not exists(select 1 from public.zc_staff s where s.user_id=m.user_id and s.active) limit 1;
  select s.user_id into strict a from public.zc_staff s where s.active and s.role='owner' limit 1;
- if exists(select 1 from public.zc_module_offers where portal_id=p and module_key='catalog') then raise exception 'QA fixture catalog already exists'; end if;
+ -- Clone a fresh test portal in this rollback transaction; never replace the linked lab.
+ insert into public.zc_projects(contact_id,title,description,is_test)
+ select pr.contact_id,'QA bridge isolated project','Rollback QA fixture',true from public.zc_projects pr join public.zc_portal_projects pp on pp.project_id=pr.id where pp.id=p and pr.is_test
+ returning id into p;
+ insert into public.zc_portal_projects(project_id,title,summary,published,is_test) values(p,'QA bridge isolated portal','Rollback QA fixture',true,true) returning id into p;
+ insert into public.zc_portal_members(portal_id,user_id,active) values(p,u,true);
+
  insert into public.zc_module_offers(portal_id,module_key,title,description,billing,price_cents,setup_cents,visible,status,is_test)
  values(p,'catalog','QA courtesy','Rollback fixture','monthly',1000,0,true,'available',true) returning id into o;
  perform set_config('request.jwt.claim.sub',a::text,true);
