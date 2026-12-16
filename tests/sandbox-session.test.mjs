@@ -13,3 +13,21 @@ test("reject altered or expired time windows",()=>{assert.equal(parse({...active
 test("ready does not count as active and exhausted never becomes ready",()=>{assert.equal(sandboxSeconds(parse(idle),200),0);assert.equal(parse({...idle,preview_used:3}),null);assert.equal(parse({...idle,state:"exhausted",preview_used:3}).state,"exhausted");});
 test("cooldown must have a valid future server date and usage",()=>{assert.equal(parse({...idle,state:"cooldown",preview_used:1,next_preview_at:"2026-12-17T20:00:00.000Z"}).state,"cooldown");assert.equal(parse({...idle,state:"cooldown",preview_used:1,next_preview_at:start}),null);});
 test("slow, reversed or absent timing cannot admit a session",()=>{assert.equal(parseSandboxResponse([active],100,8101),null);assert.equal(parseSandboxResponse([active],200,100),null);assert.equal(sandboxSeconds(null,0),0);});
+
+test("courtesy is separate from the three normal attempts and can be ready",()=>{
+ const s=parse({...idle,preview_used:3,courtesy_available:1,courtesy_used:0});
+ assert.equal(s.state,"ready");assert.equal(s.used,3);assert.equal(s.courtesyAvailable,1);
+});
+test("courtesy cooldown still requires a future timestamp",()=>{
+ const r={...idle,state:"cooldown",preview_used:3,courtesy_available:1,courtesy_used:1,next_preview_at:"2026-12-17T20:00:00.000Z"};
+ assert.equal(parse(r).state,"cooldown");assert.equal(parse({...r,next_preview_at:start}),null);
+});
+test("consumed second courtesy is an active session with normal quota unchanged",()=>{
+ const s=parse({...active,courtesy_available:0,courtesy_used:2});
+ assert.equal(s.used,3);assert.equal(s.courtesyUsed,2);assert.ok(sandboxSeconds(s,200)>0);
+});
+test("malformed or excessive courtesy balances fail closed",()=>{
+ for(const patch of [{courtesy_available:2,courtesy_used:0},{courtesy_available:1,courtesy_used:2},{courtesy_available:0,courtesy_used:3},{courtesy_available:1},{courtesy_available:-1,courtesy_used:0}]) assert.equal(parse({...active,...patch}),null);
+ assert.equal(parse({...idle,courtesy_available:1,courtesy_used:0}),null);
+ assert.equal(parse({...idle,state:"exhausted",preview_used:3,courtesy_available:1,courtesy_used:0}),null);
+});
