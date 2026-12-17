@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {parseBridgeProvision,parseProvisionReceipt} from "../src/core/bridge-provision-contract.mjs";
+import {finalizePilotProvision} from "../scripts/bridge-provision-operator.mjs";
+import {createHash} from "node:crypto";
+const portal="10000000-0000-4000-8000-000000000001",request="10000000-0000-4000-8000-000000000002",workspace="10000000-0000-4000-8000-000000000003";
+const t="2026-12-17T21:10:00.123456+00:00",deadline="2026-12-18T21:10:00.123456+00:00",expiry="2026-12-24T21:10:00.123456+00:00";
+const initial={portal_id:portal,published:true,server_now:t,issued_at:null,revoked:null,installation:null,history:[]};
+const pending={id:request,workspace_id:workspace,target_name:"QA workspace",requested_by:portal,reason:"Authorize QA provisioning",kind:"issue",state:"pending",created_at:t,deadline,closed_at:null,closed_by:null,close_reason:null,credential_issued_at:null,credential_expires_at:null};
+const receipt={request_id:request,portal_id:portal,workspace_id:workspace,status:"completed",issued_at:t,expires_at:expiry};
+const env={ZC_PROVISION_CONFIRM:"TEST_ONLY",ZC_PROVISION_TARGET_READY:"YES",ZC_PROVISION_CORE_URL:"https://tifjyjbquigksgvlqqak.supabase.co",ZC_PROVISION_PORTAL_ID:portal,ZC_PROVISION_REQUEST_ID:request,ZC_PROVISION_WORKSPACE_ID:workspace,ZCF_CORE_SECRET:"a".repeat(64),ZC_CORE_SERVICE_ROLE_KEY:"sb_secret_FAKE_TEST_ONLY"};
+test("pending and initial states",()=>{assert.ok(parseBridgeProvision(initial,portal));assert.ok(parseBridgeProvision({...initial,history:[pending]},portal));});
+test("rejects wrong portal and extra credential fields",()=>{assert.equal(parseBridgeProvision(initial,request),null);assert.equal(parseBridgeProvision({...initial,digest:"fake"},portal),null);assert.equal(parseBridgeProvision({...initial,history:[{...pending,secret:"fake"}]},portal),null);});
+test("rejects malformed history",()=>{for(const history of [[pending,pending],[{...pending,state:"fake"}],[{...pending,deadline:t}],[{...pending,state:"completed"}],[{...pending,state:"cancelled"}]])assert.equal(parseBridgeProvision({...initial,history},portal),null);});
+test("preserves credential generation",()=>{assert.equal(parseBridgeProvision({...initial,issued_at:t,revoked:false},portal).issued_at,t);assert.equal(parseBridgeProvision({...initial,issued_at:t,revoked:null},portal),null);});
+test("operator sends digest not plaintext",async()=>{assert.deepEqual(await finalizePilotProvision(env,async(url,o)=>{assert.equal(url,env.ZC_PROVISION_CORE_URL+"/rest/v1/rpc/zc_bridge_provision_finalize");assert.equal(o.redirect,"error");assert.equal(o.headers.apikey,env.ZC_CORE_SERVICE_ROLE_KEY);assert.deepEqual(JSON.parse(o.body),{p_portal:portal,p_request:request,p_workspace:workspace,p_digest:createHash("sha256").update(env.ZCF_CORE_SECRET).digest("hex")});assert.ok(!o.body.includes(env.ZCF_CORE_SECRET));return {ok:true,json:async()=>receipt};}),receipt);});
+test("operator refuses incorrect target",async()=>{let count=0;for(const patch of [{ZC_PROVISION_CONFIRM:""},{ZC_PROVISION_TARGET_READY:"NO"},{ZC_PROVISION_CORE_URL:"https://example.com"},{ZCF_CORE_SECRET:"short"},{ZC_CORE_SERVICE_ROLE_KEY:"sb_publishable_demo"},{ZC_PROVISION_PORTAL_ID:"wrong"}])await assert.rejects(finalizePilotProvision({...env,...patch},async()=>{count++;}));assert.equal(count,0);});
+test("operator rejects failed or mismatched receipt",async()=>{for(const res of [{ok:false},{ok:true,json:async()=>null},{ok:true,json:async()=>({...receipt,workspace_id:portal})},{ok:true,json:async()=>({...receipt,digest:"fake"})}])await assert.rejects(finalizePilotProvision(env,async()=>res));assert.equal(parseProvisionReceipt({...receipt,expires_at:deadline},receipt),null);});
