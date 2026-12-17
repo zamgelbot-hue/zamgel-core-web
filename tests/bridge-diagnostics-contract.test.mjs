@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {parseBridgeDiagnostics,hasChangedAuthorization} from "../src/core/bridge-diagnostics-contract.mjs";
+const p="10000000-0000-4000-8000-000000000001",t="2026-12-17T21:10:00+00:00",exp="2026-12-24T21:10:00+00:00";
+const modules=[{key:"catalog",entitled:true,effective:true,reason:"allowed",last_granted:true},{key:"inventory",entitled:false,effective:false,reason:"suspended",last_granted:true},{key:"inquiry_draft",entitled:false,effective:false,reason:"missing",last_granted:false}];
+const r={portal_id:p,server_now:t,published:true,credential_state:"active",expires_at:exp,registered:true,pending:false,observation_state:"recent",last_success_at:t,last_lease_until:"2026-12-17T21:10:10+00:00",window_reads:1,modules};
+test("valid observation and changed grant",()=>{assert.ok(parseBridgeDiagnostics(r,p));assert.equal(hasChangedAuthorization(modules[0]),false);assert.equal(hasChangedAuthorization(modules[1]),true);});
+test("unobserved generation is not a failure",()=>{assert.ok(parseBridgeDiagnostics({...r,observation_state:"unobserved",last_success_at:null,last_lease_until:null,modules:modules.map(m=>({...m,last_granted:null}))},p));});
+test("blocked state with prior observation",()=>{assert.ok(parseBridgeDiagnostics({...r,credential_state:"revoked",observation_state:"blocked",modules:modules.map(m=>({...m,effective:false,reason:m.entitled?"credential_blocked":m.reason}))},p));});
+test("rejects leakage or incorrect identity",()=>{assert.equal(parseBridgeDiagnostics({...r,secret_digest:"fake"},p),null);assert.equal(parseBridgeDiagnostics(r,"10000000-0000-4000-8000-000000000002"),null);});
+test("rejects malformed state and counters",()=>{for(const patch of [{credential_state:"expired"},{observation_state:"online"},{window_reads:61},{last_success_at:null},{last_lease_until:null},{published:false},{modules:modules.slice(0,2)}])assert.equal(parseBridgeDiagnostics({...r,...patch},p),null);});
+test("rejects dependency and effective permission inconsistencies",()=>{assert.equal(parseBridgeDiagnostics({...r,modules:[{...modules[0],entitled:false,effective:false,reason:"missing"},{...modules[1],entitled:true,effective:true,reason:"allowed"},modules[2]]},p),null);assert.equal(parseBridgeDiagnostics({...r,modules:[{...modules[0],effective:false},modules[1],modules[2]]},p),null);});

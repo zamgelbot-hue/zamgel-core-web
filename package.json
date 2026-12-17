@@ -13,7 +13,7 @@
     "test:preview-session": "node --test tests/preview-session.test.js",
     "test:preview-presentation": "node --test tests/preview-presentation.test.js",
     "test:preview-security": "node --test tests/preview-security.test.js",
-    "test:module-bridge": "node --test tests/module-registry.test.mjs tests/module-portal-adapter.test.mjs tests/bridge-credentials.test.mjs tests/bridge-permissions.test.mjs tests/bridge-lifecycle.test.mjs tests/bridge-repository.test.mjs tests/bridge-http.test.mjs tests/license-preview-policy.test.mjs tests/sandbox-session.test.mjs tests/trial-admin-contract.test.mjs tests/bridge-control-contract.test.mjs tests/bridge-provision-contract.test.mjs"
+    "test:module-bridge": "node --test tests/module-registry.test.mjs tests/module-portal-adapter.test.mjs tests/bridge-credentials.test.mjs tests/bridge-permissions.test.mjs tests/bridge-lifecycle.test.mjs tests/bridge-repository.test.mjs tests/bridge-http.test.mjs tests/license-preview-policy.test.mjs tests/sandbox-session.test.mjs tests/trial-admin-contract.test.mjs tests/bridge-control-contract.test.mjs tests/bridge-provision-contract.test.mjs tests/bridge-diagnostics-contract.test.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",
