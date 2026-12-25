@@ -16,6 +16,7 @@ import { About } from "./components/sections/About";
 const Planes = lazy(() => import("./pages/Planes").then(m=>({default:m.Planes})));
 const EnglishPage = lazy(() => import("./pages/EnglishPage").then(m=>({default:m.EnglishPage})));
 import { QuoteBuilder } from "./components/sections/CommercialTools";
+import { ConnectWebsiteCompare } from "./components/sections/ConnectWebsiteCompare";
 
 export default function App() {
   const path = window.location.pathname;
@@ -38,6 +39,7 @@ export default function App() {
         <Services />
         <CommercialIndustries />
         <CommercialProcess />
+        <ConnectWebsiteCompare />
         <PlansPreview />
         <Projects />
         <StatsBar />
