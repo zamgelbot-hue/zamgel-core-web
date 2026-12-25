@@ -58,7 +58,8 @@ export function ConnectWebsiteCompare({ lang = "es" }: { lang?: Language }) {
           <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-cyan-300">{en ? "Quick start" : "Inicio ágil"}</p>
           <h3 className="mt-1 font-heading text-2xl font-bold text-white">Santiel Connect</h3>
           <p className="mt-3 text-sm text-zinc-300">{en ? "A mini digital website within our ecosystem, ideal for sharing your business with customers." : "Una mini página digital dentro de nuestro ecosistema, ideal para compartir tu negocio con clientes."}</p>
-          <p className="mt-4 text-lg font-bold text-white">{en ? "Plans by profile needs" : "Planes según tus necesidades"}</p>
+          <p className="mt-4 text-lg font-bold text-white">{en ? "Basic free · Advanced from $6.99/mo" : "Básico gratis · Avanzado desde $6.99/mes"}</p>
+          <p className="mt-1 text-xs text-zinc-400">{en ? "Launch price for eligible customers; regular $9.99/mo after 90 days. Paid plans not yet available. NFC products sold separately." : "Precio de lanzamiento para clientes elegibles; regular $9.99/mes después de 90 días. Planes de pago aún no disponibles. Productos NFC por separado."}</p>
           <ul className="mt-4 space-y-2 text-sm text-zinc-300">{(en ? ["Editable profile", "Direct link, QR and NFC", "Catalog and features depending on plan"] : ["Perfil editable", "Enlace directo, QR y NFC", "Catálogo y funciones según el plan"]).map(item => <li key={item} className="flex gap-2"><Check size={17} className="shrink-0 text-cyan-300" aria-hidden="true"/>{item}</li>)}</ul>
           <a href="https://www.santiel3d.com/connect" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-400/50 px-4 py-3 font-bold text-cyan-200 hover:bg-cyan-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">{en ? "Explore Connect" : "Conocer Connect"}<ArrowRight size={16} aria-hidden="true"/></a>
         </article>
