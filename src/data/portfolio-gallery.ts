@@ -148,5 +148,74 @@ export const portfolioGallery: Record<string, GalleryImage[]> = {
         "Profile catalog"
       ]
     }
+  ],
+  "puerto-houston": [
+    {
+      "src": "/showcase/puerto-houston/games.webp",
+      "label": [
+        "Juegos de ejemplo",
+        "Sample games"
+      ]
+    },
+    {
+      "src": "/showcase/puerto-houston/hero.webp",
+      "label": [
+        "Inicio · fotos ocultas",
+        "Homepage · photos hidden"
+      ]
+    },
+    {
+      "src": "/showcase/puerto-houston/menu.webp",
+      "label": [
+        "Categorías · fotos ocultas",
+        "Categories · photos hidden"
+      ]
+    }
+  ],
+  "610-wheels": [
+    {
+      "src": "/showcase/610-wheels/quote.webp",
+      "label": [
+        "Cotizador simulado",
+        "Simulated quote form"
+      ]
+    },
+    {
+      "src": "/showcase/610-wheels/hero.webp",
+      "label": [
+        "Inicio · fotos ocultas",
+        "Homepage · photos hidden"
+      ]
+    },
+    {
+      "src": "/showcase/610-wheels/stance.webp",
+      "label": [
+        "Comparador · fotos ocultas",
+        "Comparison · photos hidden"
+      ]
+    }
+  ],
+  "casanovas": [
+    {
+      "src": "/showcase/casanovas/builder.webp",
+      "label": [
+        "Arma tu nieve",
+        "Build your ice cream"
+      ]
+    },
+    {
+      "src": "/showcase/casanovas/hero.webp",
+      "label": [
+        "Inicio · fotos ocultas",
+        "Homepage · photos hidden"
+      ]
+    },
+    {
+      "src": "/showcase/casanovas/menu.webp",
+      "label": [
+        "Menú · fotos ocultas",
+        "Menu · photos hidden"
+      ]
+    }
   ]
 };
