@@ -6,6 +6,7 @@ import { Globe, ShoppingCart, LayoutDashboard, Boxes, Workflow, Database, Nfc, P
 import { NexorEmblem } from "../components/visual/NexorEmblem";
 import { PortfolioCatalog, PlanGuide } from "../components/sections/CommercialCatalog";
 import { PackageCompare, QuoteBuilder } from "../components/sections/CommercialTools";
+import { ConnectWebsiteCompare } from "../components/sections/ConnectWebsiteCompare";
 
 const services = [
   { icon: Globe, title: "Professional websites", text: "Mobile-friendly websites that introduce your business, services and contact options." },
@@ -55,6 +56,7 @@ export function EnglishPage() {
         <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">{services.map(s=><article key={s.title} className="min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:p-5"><s.icon aria-hidden="true" className="mb-3 h-5 w-5 text-zam-orange"/><h3 className="font-sans text-sm sm:text-base font-semibold leading-snug">{s.title}</h3><p className="mt-2 text-xs sm:text-sm leading-5 text-zinc-300">{s.text}</p></article>)}</div>
       </div></section>
       <CommercialIndustries lang="en"/><CommercialProcess lang="en"/>
+      <ConnectWebsiteCompare lang="en"/>
       <section id="packages" className="scroll-mt-24 px-6 py-20"><PlanGuide lang="en" portfolioHref="/en#portfolio"/><div className="mt-8"><PackageCompare lang="en"/></div></section>
       <section id="portfolio" className="scroll-mt-24 border-y border-white/10 px-6 py-20"><div className="mx-auto max-w-7xl"><h2 className="mb-8 font-heading text-4xl font-bold md:text-5xl">Explore our work</h2><PortfolioCatalog lang="en"/></div></section>
       <CommercialExtras lang="en"/><CommercialFAQ lang="en"/>

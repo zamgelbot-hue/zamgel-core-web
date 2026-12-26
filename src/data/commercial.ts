@@ -260,6 +260,84 @@ export const portfolio: PortfolioProject[] = [
     ],
     "url": "https://snack-robots.vercel.app/",
     "image": "/showcase/snackrobots/sr_home.png"
+  },
+  {
+    "id": "puerto-houston",
+    "name": "Puerto Houston HTX",
+    "kind": [
+      "Propuesta web · demo no oficial",
+      "Website proposal · unofficial demo"
+    ],
+    "desc": [
+      "Propuesta visual de una página para un restaurante, con navegación del menú, galería y experiencias interactivas de ejemplo. No representa una aplicación contratada ni un canal oficial.",
+      "Visual restaurant website proposal with menu navigation, gallery and sample interactive experiences. Not a commissioned application or official channel."
+    ],
+    "features": [
+      [
+        "Menú navegable",
+        "Browsable menu"
+      ],
+      [
+        "Galería",
+        "Gallery"
+      ],
+      [
+        "Experiencias interactivas",
+        "Interactive experiences"
+      ]
+    ]
+  },
+  {
+    "id": "610-wheels",
+    "name": "610 Wheels & Tires",
+    "kind": [
+      "Propuesta web · demo no oficial",
+      "Website proposal · unofficial demo"
+    ],
+    "desc": [
+      "Concepto para un negocio de ruedas y neumáticos, con comparación de estilos, catálogo visual y flujo simulado de cotización. Sin inventario, precios o servicios confirmados.",
+      "Website concept for a wheel and tire business, with style comparison, visual catalog and simulated quote flow. Inventory, prices and services are not confirmed."
+    ],
+    "features": [
+      [
+        "Comparador visual",
+        "Visual comparison"
+      ],
+      [
+        "Catálogo de ejemplo",
+        "Sample catalog"
+      ],
+      [
+        "Cotizador simulado",
+        "Simulated quote builder"
+      ]
+    ]
+  },
+  {
+    "id": "casanovas",
+    "name": "Casanova’s Nieves de Garrafa",
+    "kind": [
+      "Propuesta web · demo no oficial",
+      "Website proposal · unofficial demo"
+    ],
+    "desc": [
+      "Concepto de sitio comercial con personalizador de nieve, menú filtrable y presentación de mercancía. Sabores, productos y disponibilidad son referencias, no pedidos reales.",
+      "Business website concept with an ice cream customizer, filterable menu and merchandise showcase. Flavors, products and availability are illustrative, not real orders."
+    ],
+    "features": [
+      [
+        "Personalizador interactivo",
+        "Interactive customizer"
+      ],
+      [
+        "Menú filtrable",
+        "Filterable menu"
+      ],
+      [
+        "Mercancía de ejemplo",
+        "Sample merchandise"
+      ]
+    ]
   }
 ];
 export const planReferences: PlanReference[] = [
